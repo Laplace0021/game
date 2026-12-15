@@ -45,8 +45,8 @@ final class ItemVisuals {
             case HealingPotion potion -> "+" + potion.getHealAmount() + " HP";
             case ExpBottle bottle -> "+" + bottle.getExpAmount() + " EXP";
             case Book book -> {
-                StringJoiner bonuses = new StringJoiner("   ");
-                if (book.getHp() != 0) bonuses.add("+" + book.getHp() + " HP");
+                StringJoiner bonuses = new StringJoiner("  ");
+                if (book.getHp() != 0) bonuses.add("+" + book.getHp() + " MAX HP");
                 if (book.getAtk() != 0) bonuses.add("+" + book.getAtk() + " ATK");
                 if (book.getDef() != 0) bonuses.add("+" + book.getDef() + " DEF");
                 yield bonuses.toString();

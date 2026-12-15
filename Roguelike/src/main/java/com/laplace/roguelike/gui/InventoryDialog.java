@@ -81,6 +81,7 @@ public class InventoryDialog extends JDialog {
         InventoryEntry entry = player.getInventory().getEntry(items.list.getSelectedIndex());
         BaseItem item = entry == null ? null : entry.getItem();
         items.showItem(item, entry == null ? "" : "QTY " + entry.getQuantity());
+        if (entry != null) items.list.ensureIndexIsVisible(items.list.getSelectedIndex());
         if (ItemVisuals.equipped(player, item)) {
             action.setText("EQUIPPED");
             action.setEnabled(false);

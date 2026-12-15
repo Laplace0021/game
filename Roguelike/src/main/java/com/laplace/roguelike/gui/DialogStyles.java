@@ -4,6 +4,7 @@ import com.laplace.roguelike.item.BaseItem;
 import com.laplace.roguelike.entity.Player;
 
 import javax.swing.*;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -80,7 +81,7 @@ final class DialogStyles {
         private final JLabel name = label("", 17, TEXT);
         private final JLabel attributes = label("", 13, GOLD);
         private final JLabel art = label("", 15, GOLD);
-        private final JLabel stats = label("", 16, TEXT);
+        private final JLabel stats = label("", 15, TEXT);
         private final JLabel comparison = label("", 15, GOLD);
         private final JTextArea description = new JTextArea();
 
@@ -88,7 +89,7 @@ final class DialogStyles {
             super(new BorderLayout(0, 10));
             this.player = player;
             setOpaque(false);
-            setPreferredSize(new Dimension(756, 330));
+            setPreferredSize(new Dimension(756, 332));
             JPanel top = new JPanel(new BorderLayout());
             top.setOpaque(false);
             JLabel caption = label(listName, 14, MUTED);
@@ -118,6 +119,28 @@ final class DialogStyles {
                 }
             });
             JScrollPane scroll = new JScrollPane(list);
+            scroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
+                @Override protected void configureScrollBarColors() {
+                    trackColor = Theme.INK;
+                    thumbColor = LINE;
+                    thumbHighlightColor = SELECTED;
+                    thumbLightShadowColor = LINE;
+                    thumbDarkShadowColor = Theme.INK;
+                }
+
+                @Override protected JButton createDecreaseButton(int orientation) {
+                    JButton button = new JButton();
+                    button.setFocusable(false);
+                    button.setVisible(false);
+                    button.setPreferredSize(new Dimension(0, 0));
+                    return button;
+                }
+
+                @Override protected JButton createIncreaseButton(int orientation) {
+                    return createDecreaseButton(orientation);
+                }
+            });
+            scroll.getVerticalScrollBar().setPreferredSize(new Dimension(10, 0));
             scroll.setBorder(createLineBorder(LINE));
             scroll.getViewport().setBackground(PANEL);
             list.addFocusListener(new FocusAdapter() {

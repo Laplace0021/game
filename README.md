@@ -30,6 +30,6 @@ Di dalam `Roguelike/`:
 
 ## Mengganti sprite
 
-Tutup game. Ganti `src/main/resources/sprites/<nama>.png` dengan PNG valid bernama sama, termasuk huruf kecilnya. Contoh: `player.png` untuk hero, `chest.png` untuk peti dan `mimic.png` untuk wujud aslinya. Pertahankan ukuran kanvas dan transparansi aset lama agar posisinya konsisten. Jalankan lagi `mvn compile exec:java` dari `Roguelike/` agar Maven menyalin aset dan cache gambar dimulai ulang. Periksa hasilnya di ruangan terkait, bukan hanya di menu.
+Tutup game. Ganti `src/main/resources/sprites/<nama>.png` dengan PNG valid bernama sama, termasuk huruf kecilnya. Contoh: `player.png` untuk hero, `scene-object-chest.png` untuk peti di ruangan, `item-sword.png` untuk ikon pedang, `scene-camp.png` untuk latar Campfire dan `mimic.png` untuk wujud aslinya. Pertahankan ukuran kanvas dan transparansi aset lama agar posisinya konsisten. Jalankan lagi `mvn compile exec:java` dari `Roguelike/` agar Maven menyalin aset dan cache gambar dimulai ulang. Periksa hasilnya di ruangan terkait, bukan hanya di menu.
 
 Lihat [checklist QA manual](QA.md) untuk pengujian dan pembagian file.

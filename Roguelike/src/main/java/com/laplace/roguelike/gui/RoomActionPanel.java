@@ -2,7 +2,6 @@ package com.laplace.roguelike.gui;
 
 import com.laplace.roguelike.entity.Player;
 import com.laplace.roguelike.entity.Enemy;
-import com.laplace.roguelike.entity.Boss;
 import com.laplace.roguelike.entity.Mimic;
 import com.laplace.roguelike.core.RewardManager;
 import com.laplace.roguelike.room.BossRoom;
@@ -45,7 +44,14 @@ public class RoomActionPanel extends JPanel {
         setBackground(Theme.INK);
 
         var style = RoomSelectionPanel.styleFor(room);
-        BufferedImage sprite = AssetManager.getImage(style.sprite());
+        BufferedImage sprite = AssetManager.getImage(switch (room) {
+            case CampfireRoom camp -> "scene-object-campfire";
+            case TrainingRoom training -> "scene-object-training";
+            case ShopRoom shop -> "scene-object-shop";
+            case BossRoom boss -> "scene-object-boss";
+            case TreasureRoom treasure -> "scene-object-chest";
+            default -> style.sprite();
+        });
         String action = room instanceof ShopRoom ? "VISIT SHOP" : room instanceof CampfireRoom ? "REST"
                 : room instanceof TrainingRoom ? "TRAIN" : room instanceof TreasureRoom ? "OPEN CHEST" : "FIGHT";
         statusLabel = new JLabel();
@@ -66,12 +72,16 @@ public class RoomActionPanel extends JPanel {
                 int w = getWidth();
                 int h = getHeight();
 
-                DungeonBackground.paint(g2, w, h);
-
-                Theme.sprite(g2, sprite, w / 2, h / 2 + 62);
-                String caption = hiddenTreasureMimic != null ? "Suspicious Treasure Chest"
-                        : room instanceof TreasureRoom ? "Mystical Treasure Chest" : style.description();
-                Theme.badge(g2, caption, w / 2, h / 2 + 88, style.accent());
+                DungeonBackground.paint(g2, w, h, room);
+                double scale = Math.min(w / 450.0, h / 190.0);
+                int sw = (int) Math.round(sprite.getWidth() * scale);
+                int sh = (int) Math.round(sprite.getHeight() * scale);
+                int base = h * 72 / 100;
+                g2.setColor(new Color(0, 0, 0, 115));
+                g2.fillOval((w - sw) / 2, base - 9, sw, 18);
+                g2.drawImage(sprite, (w - sw) / 2, base - sh, sw, sh, null);
+                String caption = room instanceof TreasureRoom ? "Mystical Treasure Chest" : style.description();
+                Theme.badge(g2, caption, w / 2, (base + h - 34) / 2, style.accent());
             }
         };
         visualRoom.setPreferredSize(new Dimension(650, 320));
@@ -118,8 +128,7 @@ public class RoomActionPanel extends JPanel {
                 completeRoom(btnInteract, btnNext);
             } else if (room instanceof TrainingRoom) {
                 String[] choices = {"Attack", "Defense", "Max HP"};
-                int choice = JOptionPane.showOptionDialog(this, "Choose a training focus.", "Training Room",
-                        JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, choices, choices[0]);
+                int choice = chooseTraining(choices);
                 if (choice >= 0) {
                     double multiplier = RandomUtils.randomDouble(0.05, 0.1);
                     int gain;
@@ -192,6 +201,52 @@ public class RoomActionPanel extends JPanel {
         bottomPanel.add(btnMenu);
 
         add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private int chooseTraining(String[] choices) {
+        JDialog dialog = new JDialog(mainFrame, "Training Room", true);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        JPanel content = new JPanel(new BorderLayout(0, 22));
+        content.setBackground(Theme.INK);
+        content.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Theme.EDGE),
+                BorderFactory.createEmptyBorder(22, 24, 24, 24)));
+        JLabel heading = DialogStyles.label("Choose a training focus", 22, Theme.GOLD);
+        heading.setIcon(new ImageIcon(AssetManager.getImage("training")));
+        heading.setIconTextGap(16);
+        content.add(heading, BorderLayout.NORTH);
+
+        JPanel options = new JPanel(new GridLayout(1, 3, 12, 0));
+        options.setOpaque(false);
+        int[] stats = {player.getAtk(), player.getDef(), player.getMaxHp()};
+        int[] selection = {-1};
+        for (int i = 0; i < choices.length; i++) {
+            int index = i;
+            JPanel card = new JPanel(new BorderLayout(0, 14));
+            card.setBackground(Theme.PANEL);
+            card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Theme.EDGE),
+                    BorderFactory.createEmptyBorder(16, 12, 12, 12)));
+            JLabel current = DialogStyles.label("Current: " + stats[i], 15, Theme.TEXT);
+            current.setHorizontalAlignment(SwingConstants.CENTER);
+            card.add(current, BorderLayout.CENTER);
+            JButton train = Theme.button(choices[i], true);
+            train.addActionListener(e -> {
+                selection[0] = index;
+                dialog.dispose();
+            });
+            card.add(train, BorderLayout.SOUTH);
+            options.add(card);
+        }
+        content.add(options, BorderLayout.CENTER);
+        content.add(DialogStyles.label("Gain 5–10% in one stat and earn 100–200 EXP.", 15, DialogStyles.MUTED),
+                BorderLayout.SOUTH);
+        dialog.setContentPane(content);
+        dialog.getRootPane().registerKeyboardAction(e -> dialog.dispose(),
+                KeyStroke.getKeyStroke("ESCAPE"), JComponent.WHEN_IN_FOCUSED_WINDOW);
+        dialog.pack();
+        dialog.setResizable(false);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        return selection[0];
     }
 
     private void updateStatus() {

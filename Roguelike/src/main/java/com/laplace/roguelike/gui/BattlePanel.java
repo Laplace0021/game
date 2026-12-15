@@ -13,8 +13,6 @@ import com.laplace.roguelike.room.TreasureRoom;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 public class BattlePanel extends JPanel {
@@ -38,30 +36,11 @@ public class BattlePanel extends JPanel {
     private BufferedImage enemySprite;
     private JPanel arenaPanel;
 
-    // Floating damage numbers list
-    private List<DamageText> damageTexts = new ArrayList<>();
-
-    private static class DamageText {
-        String text;
-        int x, y;
-        Color color;
-        int alpha = 255;
-        int life = 48;
-
-        DamageText(String text, int x, int y, Color color) {
-            this.text = text;
-            this.x = x;
-            this.y = y;
-            this.color = color;
-        }
-
-        boolean update() {
-            y -= 1;
-            life--;
-            alpha = Math.max(0, (int)(255 * ((double)life / 48)));
-            return life <= 0;
-        }
-    }
+    private static final Color HERO = new Color(0x73e3bf);
+    private static final Color FOE = new Color(0xff9086);
+    private int hitFrame = 42;
+    private boolean hitEnemy;
+    private int damage;
 
     public BattlePanel(MainFrame mainFrame, Player player, com.laplace.roguelike.entity.Enemy enemy, Room room, int floor, int section, int clearance) {
         this.mainFrame = mainFrame;
@@ -94,42 +73,38 @@ public class BattlePanel extends JPanel {
                 int w = getWidth();
                 int h = getHeight();
 
-                DungeonBackground.paint(g2, w, h);
+                DungeonBackground.paint(g2, w, h, room);
 
-                int base = h / 2 + 72;
-                int left = w / 2 - 155, right = w / 2 + 155;
-                Theme.sprite(g2, playerSprite, left + playerAnimOffset, base);
-                health(g2, "HERO", player.getHp(), player.getMaxHp(), left, base, new Color(0x73e3bf));
-                if (enemy.isAlive()) {
-                    Theme.sprite(g2, enemySprite, right, base);
-                    health(g2, getEnemyDisplayName(), enemy.getHp(), enemy.getMaxHp(), right, base, new Color(0xff9086));
+                int base = Math.min(h - 18, Math.max(278, h * 4 / 5));
+                int left = w / 2 - w / 5, right = w / 2 + w / 5;
+                int recoil = Math.max(0, 12 - hitFrame);
+                int dash = recoil * 7;
+                int shake = recoil * (hitFrame % 2 == 0 ? 1 : -1);
+                int heroX = left + playerAnimOffset + (hitEnemy ? dash : shake);
+                int foeX = right + (hitEnemy ? shake : -dash);
+                fighter(g2, playerSprite, heroX, base);
+                if (enemy.isAlive() || (hitEnemy && hitFrame < 8)) {
+                    fighter(g2, enemySprite, foeX, base);
+                }
+                if (renderAnimTimer.isRunning()) {
+                    paintHit(g2, hitEnemy ? right : left, base - 78);
                 }
 
-                // Render Floating Damage Numbers
-                synchronized (damageTexts) {
-                    for (DamageText dt : damageTexts) {
-                        g2.setColor(new Color(dt.color.getRed(), dt.color.getGreen(), dt.color.getBlue(), dt.alpha));
-                        g2.setFont(new Font("SansSerif", Font.BOLD, 16));
-                        g2.drawString(dt.text, dt.x - g2.getFontMetrics().stringWidth(dt.text) / 2, dt.y);
-                    }
-                }
-
+                int width = Math.min(360, w / 2 - 115);
+                health(g2, "HERO", player.getHp(), player.getMaxHp(), 20, width, HERO);
+                health(g2, getEnemyDisplayName(), enemy.getHp(), enemy.getMaxHp(), w - width - 20, width, FOE);
                 Theme.badge(g2, battleFinished ? "BATTLE OVER" : isPlayerTurn ? "YOUR TURN" : "ENEMY TURN",
-                        w / 2, 22, Theme.GOLD);
+                        w / 2, 31, Theme.GOLD);
             }
         };
         arenaPanel.setPreferredSize(new Dimension(650, 320));
         arenaPanel.setBorder(BorderFactory.createLineBorder(Theme.EDGE, 1));
         centerPanel.add(arenaPanel, BorderLayout.CENTER);
 
-        // Animation Loop for Damage Numbers (~60 FPS)
         renderAnimTimer = new Timer(16, e -> {
-            synchronized (damageTexts) {
-                damageTexts.removeIf(DamageText::update);
-            }
+            if (++hitFrame >= 42) renderAnimTimer.stop();
             arenaPanel.repaint();
         });
-        renderAnimTimer.start();
 
         // Log Area
         logArea = new JTextArea("BATTLE LOG\n" +
@@ -157,9 +132,8 @@ public class BattlePanel extends JPanel {
                 public void actionPerformed(java.awt.event.ActionEvent ev) {
                     step++;
                     if (step <= 20) {
-                        double progress = step <= 10 ? step / 10.0 : (20 - step) / 10.0;
-                        double eased = progress * progress * (3 - 2 * progress);
-                        playerAnimOffset = (int) Math.round(40 * eased);
+                        double progress = Math.max(0, step - 12) / 8.0;
+                        playerAnimOffset = -Math.min(12, step) + (int) (96 * progress * progress);
                         arenaPanel.repaint();
                     }
                     else {
@@ -169,13 +143,13 @@ public class BattlePanel extends JPanel {
 
                         // Player attacks enemy
                         int dmg = BattleManager.resolvePlayerAttack(player, enemy);
-                        logArea.append("You attacked " + enemy.getName() + " for " + dmg + " damage!\n");
-                        addDamageText(dmg, true);
+                        logArea.append("You attacked " + getEnemyDisplayName() + " for " + dmg + " damage!\n");
+                        startHit(dmg, true);
 
                         if (!enemy.isAlive()) {
                             battleFinished = true;
                             isPlayerTurn = false;
-                            logArea.append(enemy.getName() + " was defeated! You won the battle.\n");
+                            logArea.append(getEnemyDisplayName() + " was defeated! You won the battle.\n");
                             grantRoomReward(floor);
                             btnRun.setEnabled(true);
                             btnRun.requestFocusInWindow();
@@ -193,7 +167,7 @@ public class BattlePanel extends JPanel {
                                 } else {
                                     logArea.append(enemy.getName() + " counter-attacked you for " + enemyDmg + " damage!\n");
                                 }
-                                addDamageText(enemyDmg, false);
+                                startHit(enemyDmg, false);
 
                                 updateStatus();
                                 repaint();
@@ -269,27 +243,84 @@ public class BattlePanel extends JPanel {
     }
 
     private String getEnemyDisplayName() {
-        if (enemy instanceof Mimic mimic && mimic.isHidden()) return "Suspicious Chest";
+        if (enemy instanceof Mimic mimic && mimic.isHidden()) return "Treasure Chest";
         return enemy.getName();
     }
 
-    private void health(Graphics2D g, String name, int hp, int max, int x, int base, Color color) {
-        Theme.badge(g, name + "   " + Math.max(0, hp) + "/" + max, x, base + 18, color);
-        g.setColor(Theme.INK);
-        g.fillRect(x - 85, base + 57, 170, 8);
-        g.setColor(color);
-        g.fillRect(x - 85, base + 57, 170 * Math.max(0, hp) / max, 8);
+    private void fighter(Graphics2D g, BufferedImage image, int x, int base) {
+        int scale = image.getHeight() > 72 ? 2 : 3;
+        int width = image.getWidth() * scale, height = image.getHeight() * scale;
+        g.setColor(new Color(0, 0, 0, 120));
+        g.fillOval(x - width / 2, base - 15, width, 23);
+        g.drawImage(image, x - width / 2, base - height, width, height, null);
     }
 
-    private void addDamageText(int damage, boolean targetEnemy) {
-        if (arenaPanel == null) return;
-        int width = arenaPanel.getWidth();
-        int height = arenaPanel.getHeight();
-        int center = width / 2 + (targetEnemy ? 155 : -155 + playerAnimOffset);
-        Color color = targetEnemy ? new Color(255, 95, 85) : new Color(255, 220, 100);
-        synchronized (damageTexts) {
-            damageTexts.add(new DamageText("-" + damage, center, height / 2 - 32, color));
+    private void health(Graphics2D g, String name, int hp, int max, int x, int width, Color color) {
+        g.setColor(Theme.INK);
+        g.fillRect(x, 18, width, 60);
+        g.setColor(Theme.EDGE);
+        g.drawRect(x, 18, width, 60);
+        g.setColor(color);
+        g.setFont(Theme.bold(16));
+        g.drawString(name.toUpperCase(Locale.ROOT), x + 12, 41);
+        String value = Math.max(0, hp) + "/" + max + " HP";
+        g.setColor(Theme.TEXT);
+        g.setFont(Theme.bold(15));
+        g.drawString(value, x + width - 12 - g.getFontMetrics().stringWidth(value), 41);
+
+        int track = width - 24;
+        int fill = (int) (track * Math.clamp((double) hp / max, 0, 1));
+        g.setColor(Theme.EDGE);
+        g.fillRect(x + 12, 50, track, 16);
+        g.setColor(color);
+        g.fillRect(x + 12, 50, fill, 16);
+        g.setColor(color.darker());
+        g.fillRect(x + 12, 62, fill, 4);
+        g.setColor(new Color(255, 255, 255, 95));
+        g.fillRect(x + 12, 50, fill, 3);
+        g.setColor(new Color(0, 0, 0, 70));
+        for (int i = 1; i < 10; i++) g.fillRect(x + 12 + track * i / 10, 50, 2, 16);
+    }
+
+    private void startHit(int amount, boolean targetEnemy) {
+        damage = amount;
+        hitEnemy = targetEnemy;
+        hitFrame = 0;
+        renderAnimTimer.restart();
+    }
+
+    private void paintHit(Graphics2D graphics, int x, int y) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        Color accent = hitEnemy ? Theme.GOLD : FOE;
+        g.translate(x, y);
+        if (hitFrame < 14) {
+            g.setComposite(AlphaComposite.SrcOver.derive(1 - hitFrame / 14f));
+            int direction = hitEnemy ? 1 : -1;
+            int reach = 54 + hitFrame * 4;
+            g.setColor(accent);
+            for (int i = 0; i < 12; i++) {
+                double angle = Math.PI * i / 6;
+                int r = reach + i % 3 * 13;
+                g.fillRect((int) (r * Math.cos(angle)), (int) (r * Math.sin(angle)), 7, 7);
+            }
+            g.fillPolygon(new int[]{-direction * reach, -direction * 16, direction * reach, direction * 16},
+                    new int[]{reach, -6, -reach, 6}, 4);
+            g.setColor(Color.WHITE);
+            g.setStroke(new BasicStroke(7));
+            g.drawLine(-direction * reach, reach, direction * reach, -reach);
         }
+        g.setComposite(AlphaComposite.SrcOver.derive(Math.min(1, (42 - hitFrame) / 14f)));
+        g.setFont(Theme.bold(32));
+        String text = "-" + damage;
+        int tx = (hitEnemy ? -90 : 90) - g.getFontMetrics().stringWidth(text) / 2;
+        int ty = -42 - hitFrame;
+        g.setColor(Theme.INK);
+        for (int dx = -2; dx <= 2; dx += 2) {
+            for (int dy = -2; dy <= 2; dy += 2) g.drawString(text, tx + dx, ty + dy);
+        }
+        g.setColor(accent);
+        g.drawString(text, tx, ty);
+        g.dispose();
     }
 
     private void grantRoomReward(int floor) {
@@ -299,7 +330,7 @@ public class BattlePanel extends JPanel {
             logArea.append("You received the monster-room reward.\n");
         } else if (room instanceof TreasureRoom) {
             RewardManager.giveTreasureRoomReward(player, floor, true);
-            logArea.append("You claimed the mimic's treasure.\n");
+            logArea.append("You claimed the treasure.\n");
         } else if (room instanceof BossRoom) {
             logArea.append("The path out of the dungeon is open.\n");
         }
