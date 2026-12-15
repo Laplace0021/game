@@ -1,0 +1,35 @@
+name: Verify Roguelike
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        id: java
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: Roguelike/pom.xml
+      - name: Reject tracked Maven output
+        run: |
+          if git ls-files --error-unmatch -- ':(glob)**/target/**' 2>/dev/null; then
+            echo "::error::Remove target/ from version control"
+            exit 1
+          fi
+      - name: Verify
+        working-directory: Roguelike
+        run: |
+          start=$(date +%s%3N)
+          mvn -B -q verify
+          echo "Maven cache hit: ${{ steps.java.outputs.cache-hit }}; verify: $(( $(date +%s%3N) - start )) ms" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Roguelike
+          path: Roguelike/target/*.jar
+          if-no-files-found: error
