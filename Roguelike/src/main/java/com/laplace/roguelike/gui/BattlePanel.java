@@ -175,8 +175,7 @@ public class BattlePanel extends JPanel {
                                     battleFinished = true;
                                     btnAttack.setEnabled(false);
                                     btnRun.setEnabled(false);
-                                    JOptionPane.showMessageDialog(BattlePanel.this, "You were slain...", "Game Over", JOptionPane.ERROR_MESSAGE);
-                                    mainFrame.showMenuPanel();
+                                    mainFrame.finishRun(false);
                                 } else {
                                     isPlayerTurn = true;
                                 }
@@ -193,17 +192,15 @@ public class BattlePanel extends JPanel {
             animTimer.start();
         });
 
-        btnCharacter.addActionListener(e -> {
-            InventoryDialog invDialog = new InventoryDialog(mainFrame, player);
-            invDialog.setVisible(true);
+        btnCharacter.addActionListener(e -> new InventoryDialog(mainFrame, player, () -> {
+            btnCharacter.requestFocusInWindow();
             updateStatus();
-        });
+        }));
 
         btnRun.addActionListener(e -> {
             if (!battleFinished || enemy.isAlive() || !player.isAlive()) return;
             if (room instanceof BossRoom) {
-                JOptionPane.showMessageDialog(BattlePanel.this, "Dungeon Cleared!", "Victory", JOptionPane.INFORMATION_MESSAGE);
-                mainFrame.showMenuPanel();
+                mainFrame.finishRun(true);
                 return;
             }
             int nextSection = section + 1;

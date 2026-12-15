@@ -15,7 +15,7 @@ import static javax.swing.BorderFactory.*;
 import static com.laplace.roguelike.gui.Theme.GOLD;
 import static com.laplace.roguelike.gui.Theme.TEXT;
 
-public class InventoryDialog extends JDialog {
+public class InventoryDialog extends GameOverlay {
     private static final Color INK = new Color(0x100e11), LINE = new Color(0x806a49),
             MUTED = new Color(0xc6b79d);
     private static final int CELL = 76, COLUMNS = 4;
@@ -54,8 +54,8 @@ public class InventoryDialog extends JDialog {
     private final JButton action = Theme.button("EQUIP", true);
     private final JButton close = Theme.button("CLOSE", false);
 
-    public InventoryDialog(Frame parent, Player player) {
-        super(parent, "Character", true);
+    public InventoryDialog(MainFrame parent, Player player, Runnable onClose) {
+        super(parent, onClose);
         this.player = player;
         JPanel root = new JPanel(new BorderLayout(10, 0));
         root.setBackground(INK);
@@ -63,19 +63,9 @@ public class InventoryDialog extends JDialog {
         root.add(loadout(), BorderLayout.WEST);
         root.add(backpack(), BorderLayout.CENTER);
         root.add(hero(), BorderLayout.EAST);
-        setContentPane(root);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        close.addActionListener(e -> dispose());
         action.addActionListener(e -> activate());
-        getRootPane().setDefaultButton(action);
-        getRootPane().registerKeyboardAction(e -> dispose(), KeyStroke.getKeyStroke("ESCAPE"),
-                JComponent.WHEN_IN_FOCUSED_WINDOW);
-        close.registerKeyboardAction(e -> dispose(), KeyStroke.getKeyStroke("ENTER"), JComponent.WHEN_FOCUSED);
         refresh(0);
-        pack();
-        setResizable(false);
-        setLocationRelativeTo(parent);
-        SwingUtilities.invokeLater(() -> (entries.isEmpty() ? close : bag).requestFocusInWindow());
+        open(root, entries.isEmpty() ? close : bag, action, close);
     }
 
     private static JLabel label(String text, int size) {

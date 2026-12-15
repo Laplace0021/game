@@ -8,8 +8,6 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 
 import static javax.swing.BorderFactory.*;
 
@@ -31,7 +29,7 @@ final class DialogStyles {
         return label;
     }
 
-    static void install(JDialog dialog, String title, String sprite, JComponent content,
+    static void install(GameOverlay dialog, String title, String sprite, JComponent content,
                         JComponent focus, JButton primary, JButton close) {
         JPanel root = new JPanel(new BorderLayout(0, 18));
         root.setBackground(new Color(0x101523));
@@ -48,22 +46,7 @@ final class DialogStyles {
         actions.add(primary);
         root.add(actions, BorderLayout.SOUTH);
 
-        dialog.setContentPane(root);
-        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        close.addActionListener(e -> dialog.dispose());
-        close.registerKeyboardAction(e -> dialog.dispose(), KeyStroke.getKeyStroke("ENTER"),
-                JComponent.WHEN_FOCUSED);
-        dialog.getRootPane().registerKeyboardAction(e -> dialog.dispose(),
-                KeyStroke.getKeyStroke("ESCAPE"), JComponent.WHEN_IN_FOCUSED_WINDOW);
-        dialog.getRootPane().setDefaultButton(primary);
-        dialog.addWindowListener(new WindowAdapter() {
-            @Override public void windowOpened(WindowEvent e) {
-                focus.requestFocusInWindow();
-            }
-        });
-        dialog.pack();
-        dialog.setMinimumSize(dialog.getSize());
-        dialog.setLocationRelativeTo(dialog.getOwner());
+        dialog.open(root, focus, primary, close);
     }
 
     static void styleScrollBar(JScrollPane scroll) {

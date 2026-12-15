@@ -4,7 +4,9 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 
 ## Alur utama
 
-- [ ] Buka **Begin Adventure**. Nama kosong ditolak; isi nama valid dan konfirmasi. Pastikan nama benar pada floor 1 bagian 1.
+- [ ] Tekan **F11** di menu dan saat membuka Character. Ukuran layar berubah tanpa title bar atau tombol X, dan panel tetap berada di dalam game.
+
+- [ ] Saat pertama masuk, simpan nama di menu. Nama kosong ditolak. Mulai ulang dan periksa nama tetap tersimpan. **Begin Adventure** langsung membuka pilihan ruangan. Pastikan nama benar pada floor 1 bagian 1.
 - [ ] Saat penunjuk di luar kartu, pastikan tidak ada kartu tersorot sebelum menekan Tab. Klik kartu **Enter**. Di ruangan berikutnya, coba tekan angka pada kartu. Pastikan lanjut terkunci sebelum ruangan selesai. Buka dan tutup **Character** tanpa berpindah ruangan.
 - [ ] Selesaikan satu perjalanan tanpa restart: floor 1 bagian 1–6 → floor 2 bagian 1–7 → floor 3 bagian 1–8. Pastikan hero, barang dan gold terbawa. Prioritaskan Training dan pulihkan HP sebelum Boss.
 - [ ] Pada perjalanan terpisah, terus bertarung tanpa menyembuhkan hero sampai HP habis. Tutup **Game Over** dan mulai lagi. Pastikan hero baru mulai dari awal tanpa hadiah lama.

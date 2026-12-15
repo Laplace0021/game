@@ -145,14 +145,12 @@ public class RoomActionPanel extends JPanel {
                 }
             }
             if (!player.isAlive()) {
-                JOptionPane.showMessageDialog(this, player.getName() + " died in the dungeon...", "Game Over", JOptionPane.ERROR_MESSAGE);
-                mainFrame.showMenuPanel();
+                mainFrame.finishRun(false);
             }
         });
 
-        btnCharacter.addActionListener(e -> {
-            InventoryDialog invDialog = new InventoryDialog(mainFrame, player);
-            invDialog.setVisible(true);
+        btnCharacter.addActionListener(e -> new InventoryDialog(mainFrame, player, () -> {
+            btnCharacter.requestFocusInWindow();
             updateStatus();
             if (training != null && !roomCompleted) {
                 training.removeAll();
@@ -160,7 +158,7 @@ public class RoomActionPanel extends JPanel {
                 training.revalidate();
                 training.repaint();
             }
-        });
+        }));
 
         btnNext.addActionListener(e -> advance());
 
@@ -177,9 +175,10 @@ public class RoomActionPanel extends JPanel {
     }
 
     void visitShop() {
-        new ShopDialog(mainFrame, player).setVisible(true);
-        roomCompleted = true;
-        advance();
+        new ShopDialog(mainFrame, player, () -> {
+            roomCompleted = true;
+            advance();
+        });
     }
 
     private void advance() {
@@ -191,8 +190,7 @@ public class RoomActionPanel extends JPanel {
         } else if (floor < 3) {
             mainFrame.showRoomSelection(player, floor + 1, 1, clearance + 1);
         } else {
-            JOptionPane.showMessageDialog(this, "Dungeon Cleared!", "Victory", JOptionPane.INFORMATION_MESSAGE);
-            mainFrame.showMenuPanel();
+            mainFrame.finishRun(true);
         }
     }
 
@@ -236,7 +234,9 @@ public class RoomActionPanel extends JPanel {
         scene.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         scene.setFocusable(true);
         scene.requestFocusInWindow();
-        scene.registerKeyboardAction(event -> advance(), KeyStroke.getKeyStroke("ENTER"), WHEN_IN_FOCUSED_WINDOW);
+        scene.registerKeyboardAction(event -> {
+            if (!mainFrame.getGlassPane().isVisible()) advance();
+        }, KeyStroke.getKeyStroke("ENTER"), WHEN_IN_FOCUSED_WINDOW);
         scene.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event)) advance();

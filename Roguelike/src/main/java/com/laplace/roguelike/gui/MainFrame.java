@@ -14,14 +14,13 @@ public class MainFrame extends JFrame {
     JPanel containerPanel = new JPanel(cardLayout);
     MenuPanel menuPanel;
     private JPanel current;
+    private final GraphicsDevice display = getGraphicsConfiguration().getDevice();
 
     public MainFrame() {
         super("Rogue Dungeon");
-        setMinimumSize(new Dimension(900, 620));
-        UIManager.put("OptionPane.background", Theme.INK);
+        setUndecorated(true);
+        setResizable(false);
         UIManager.put("Panel.background", Theme.INK);
-        UIManager.put("OptionPane.messageForeground", Theme.TEXT);
-        UIManager.put("OptionPane.messageFont", new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         UIManager.put("Button.background", Theme.GOLD);
         UIManager.put("Button.foreground", Theme.INK);
         UIManager.put("Button.disabledText", new Color(0x9199ae));
@@ -35,7 +34,26 @@ public class MainFrame extends JFrame {
         add(containerPanel);
         cardLayout.show(containerPanel, "MENU");
 
-        setVisible(true);
+        getRootPane().registerKeyboardAction(e -> toggleFullscreen(),
+                KeyStroke.getKeyStroke("F11"), JComponent.WHEN_IN_FOCUSED_WINDOW);
+        toggleFullscreen();
+    }
+
+    private void toggleFullscreen() {
+        if (display.getFullScreenWindow() == this) {
+            display.setFullScreenWindow(null);
+            Rectangle bounds = getGraphicsConfiguration().getBounds();
+            setSize(Math.min(950, bounds.width), Math.min(650, bounds.height));
+            setLocationRelativeTo(null);
+        } else {
+            display.setFullScreenWindow(this);
+        }
+    }
+
+    void finishRun(boolean victory) {
+        GameOverlay.message(containerPanel, victory ? "Victory" : "Game Over",
+                DialogStyles.label(victory ? "Dungeon Cleared!" : "You were slain...", 18, Theme.TEXT),
+                this::showMenuPanel);
     }
 
     public void showRoomSelection(Player player, int floor, int section, int clearance) {
@@ -67,6 +85,7 @@ public class MainFrame extends JFrame {
         if (current != null) containerPanel.add(current, "PLAY");
         cardLayout.show(containerPanel, current == null ? "MENU" : "PLAY");
         SwingUtilities.invokeLater(() -> {
+            if (getGlassPane().isVisible()) return;
             if (!isFocused()) requestFocus();
             Component first = getFocusTraversalPolicy().getFirstComponent(this);
             if (first != null) first.requestFocusInWindow();
