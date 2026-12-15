@@ -2,7 +2,6 @@ package com.laplace.roguelike.room;
 
 import com.laplace.roguelike.core.BattleManager;
 import com.laplace.roguelike.core.RewardManager;
-import com.laplace.roguelike.entity.Enemy;
 import com.laplace.roguelike.entity.Mimic;
 import com.laplace.roguelike.entity.Player;
 import com.laplace.roguelike.utils.RandomUtils;
@@ -12,12 +11,16 @@ public class TreasureRoom extends Room{
         super("Treasure Room");
     }
 
+    public static Mimic createMimic(Player player) {
+        return new Mimic(player.getLevel(), 8500, 900, 150);
+    }
+
     @Override
     public void enter(Player player, int clearance,int floor) {
         System.out.println("You find a room full of treasure");
         boolean isMimic = RandomUtils.chance(10);
         if (isMimic) {
-            Enemy mimic = new Mimic(player.getLevel(), 20000, 2000, 150);
+            Mimic mimic = createMimic(player);
             boolean win = BattleManager.startBattle(player, mimic);
             if (!win) {
                 System.out.println(player.getName()+" managed to escape from the mimic");

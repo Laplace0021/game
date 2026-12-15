@@ -11,7 +11,7 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 
 ## Per ruangan
 
-Pilih **Interact with Room** kecuali jika disebutkan lain. Untuk event gunakan **Next Room / Continue**; setelah pertarungan biasa gunakan **Continue / Proceed**. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
+Pilih **Fight** (Monster dan Boss), **Open Chest** (Treasure), **Rest** (Campfire), **Train** (Training) atau **Visit Shop** (Shop). Gunakan **Continue** setelah event atau pertarungan biasa. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
 
 - [ ] **Monster** — Tekan **Attack**, tunggu serangan balik, ulangi sampai musuh kalah. Pastikan HP berubah, hadiah diberikan sekali, serangan terkunci dan lanjut membuka pilihan berikutnya.
 - [ ] **Boss** — Di floor 3 bagian 8 hanya ada Boss. Kalahkan Minotaur, pilih **Finish Dungeon**, periksa dialog **Victory** lalu tutup. Menu harus muncul, bukan floor 4.

@@ -38,7 +38,7 @@ public class RoomActionPanel extends JPanel {
         this.section = section;
         this.clearance = clearance;
         hiddenTreasureMimic = room instanceof TreasureRoom && RandomUtils.chance(10)
-                ? new Mimic(player.getLevel(), 20000, 2000, 150)
+                ? TreasureRoom.createMimic(player)
                 : null;
 
         setLayout(new BorderLayout());
