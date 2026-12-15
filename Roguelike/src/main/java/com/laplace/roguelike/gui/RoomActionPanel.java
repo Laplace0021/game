@@ -1,12 +1,10 @@
 package com.laplace.roguelike.gui;
 
 import com.laplace.roguelike.entity.Player;
-import com.laplace.roguelike.entity.Enemy;
 import com.laplace.roguelike.entity.Mimic;
 import com.laplace.roguelike.core.RewardManager;
 import com.laplace.roguelike.room.BossRoom;
 import com.laplace.roguelike.room.CampfireRoom;
-import com.laplace.roguelike.room.EnemyRoom;
 import com.laplace.roguelike.room.Room;
 import com.laplace.roguelike.room.ShopRoom;
 import com.laplace.roguelike.room.TrainingRoom;
@@ -126,9 +124,6 @@ public class RoomActionPanel extends JPanel {
             if (roomCompleted || !player.isAlive()) return;
             if (room instanceof BossRoom bossRoom) {
                 mainFrame.showBattle(player, bossRoom.createBoss(player), room, floor, section, clearance);
-            } else if (room instanceof EnemyRoom enemyRoom) {
-                Enemy enemy = enemyRoom.createEnemy(player, clearance, floor);
-                mainFrame.showBattle(player, enemy, room, floor, section, clearance);
             } else if (room instanceof TreasureRoom) {
                 if (hiddenTreasureMimic != null) {
                     logArea.append("The treasure chest springs to life!\n");

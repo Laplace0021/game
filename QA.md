@@ -15,9 +15,9 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 
 - [ ] **Hadiah** — Tanpa membuka Log, periksa gold, EXP jika ada, kenaikan level, ikon dan nama item setelah Monster, Treasure dan Mimic. Pastikan nilai duplikat sudah termasuk dalam total gold dan hadiah tetap terlihat sampai Continue.
 
-Pilih **Fight** (Monster dan Boss) atau **Open Chest** (Treasure), lalu **Continue** setelah selesai. Buka dan tutup **Log** di ruangan dan battle; catatan tidak tampil permanen. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
+Pilih **Fight** (Boss) atau **Open Chest** (Treasure), lalu **Continue** setelah selesai. Buka dan tutup **Log** di ruangan dan battle; catatan tidak tampil permanen. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
 
-- [ ] **Monster** — Tekan **Attack**, tunggu serangan balik, ulangi sampai musuh kalah. Pastikan HP berubah, hadiah diberikan sekali, serangan terkunci dan lanjut membuka pilihan berikutnya.
+- [ ] **Monster** — Klik kartu atau tekan angka rutenya. Pastikan battle langsung menampilkan sprite, nama dan HP musuh tanpa tombol **Fight**. Tekan **Attack**, tunggu serangan balik, ulangi sampai musuh kalah. Pastikan HP berubah, hadiah diberikan sekali, serangan terkunci dan lanjut membuka pilihan berikutnya.
 - [ ] **Boss** — Di floor 3 bagian 8 hanya ada Boss. Kalahkan Minotaur, pilih **Finish Dungeon**, periksa dialog **Victory** lalu tutup. Menu harus muncul, bukan floor 4.
 - [ ] **Treasure biasa** — Cari kartu Treasure di floor 1 bagian 6 atau floor 2 bagian 7. Buka peti, periksa kenaikan gold dan hadiah tanpa battle. Interaksi kedua tidak boleh menggandakan hadiah.
 - [ ] **Treasure Mimic** — Ulangi Treasure hingga peti memicu battle. Serang, periksa perubahan peti menjadi Mimic saat serangan balasan pertama. Kalahkan Mimic, cek hadiah sekali lalu lanjut.
