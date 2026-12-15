@@ -13,10 +13,9 @@ import com.laplace.roguelike.room.TreasureRoom;
 import javax.swing.*;
 import java.awt.event.KeyEvent;
 import java.awt.*;
-import java.awt.image.BufferedImage;
+
 
 public class RoomSelectionPanel extends JPanel {
-    private static final Color GOLD = new Color(244, 211, 125);
     private final Player player;
     private final JLabel statusLabel;
 
@@ -31,18 +30,29 @@ public class RoomSelectionPanel extends JPanel {
         add(Theme.header("FLOOR " + floor + "   /   CHAMBER " + section, statusLabel), BorderLayout.NORTH);
 
         Room[] choices = RoomGenerator.generateChoices(floor, section);
-        JPanel routes = new JPanel(new GridLayout(1, choices.length));
+        JPanel routes = new JPanel(new GridLayout(1, choices.length, 18, 0));
         routes.setOpaque(false);
         for (int i = 0; i < choices.length; i++) {
             Room room = choices[i];
             int number = i + 1;
-            RouteCard card = new RouteCard(room, number, i - choices.length / 2);
+            RouteCard card = new RouteCard(room, number);
             card.addActionListener(e -> mainFrame.showRoomAction(player, room, floor, section, clearance));
             registerKeyboardAction(e -> card.doClick(), KeyStroke.getKeyStroke(KeyEvent.VK_0 + number, 0),
                     WHEN_IN_FOCUSED_WINDOW);
             routes.add(card);
         }
-        add(routes, BorderLayout.CENTER);
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        JLabel heading = new JLabel(choices.length == 1 ? "The final chamber" : "Choose your path");
+        heading.setFont(new Font(Font.SERIF, Font.BOLD, 34));
+        heading.setForeground(Theme.TEXT);
+        c.insets = new Insets(0, 0, 26, 0);
+        center.add(heading, c);
+        c.insets = new Insets(0, 0, 0, 0);
+        center.add(routes, c);
+        add(center, BorderLayout.CENTER);
 
         JPanel bottomPanel = Theme.actions();
         JButton btnInventory = Theme.button("INVENTORY", false);
@@ -96,94 +106,59 @@ public class RoomSelectionPanel extends JPanel {
 
     private static final class RouteCard extends JButton {
         private final RoomStyle style;
-        private final BufferedImage icon;
-        private final String title;
+        private final Room room;
         private final int number;
-        private final int tilt;
 
-        RouteCard(Room room, int number, int tilt) {
+        RouteCard(Room room, int number) {
+            this.room = room;
             this.number = number;
-            this.tilt = tilt;
-            this.title = room.getRoomName();
-            this.style = styleFor(room);
-            icon = AssetManager.getImage(room instanceof EnemyRoom && !(room instanceof BossRoom)
-                    ? "item-sword" : style.sprite());
+            style = styleFor(room);
+            setPreferredSize(new Dimension(274, 326));
             setOpaque(false);
             setBorderPainted(false);
             setContentAreaFilled(false);
             setRolloverEnabled(true);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            getAccessibleContext().setAccessibleName("Enter " + title + ", route " + number);
+            getAccessibleContext().setAccessibleName("Enter " + room.getRoomName() + ", route " + number);
             getAccessibleContext().setAccessibleDescription(style.description());
-        }
-
-        private double cardScale() {
-            return Math.min(getWidth() / 376.0, getHeight() / 684.0);
-        }
-
-        @Override public boolean contains(int x, int y) {
-            return Math.abs(x - getWidth() / 2) <= 180 * cardScale()
-                    && Math.abs(y - getHeight() / 2) <= 338 * cardScale();
         }
 
         @Override protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            boolean active = hasFocus() || getModel().isRollover();
-            double scale = cardScale();
-            g.translate(getWidth() / 2.0, getHeight() / 2.0);
-            g.scale(scale, scale);
-            g.translate(0, tilt == 0 ? -12 : 12);
-            if (active) g.translate(0, -6);
-            g.rotate(Math.toRadians(tilt * 2.6));
-            g.translate(-180, -320);
-
-            Color accent = style.accent();
-            Color halo = new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 0);
-            g.setPaint(new GradientPaint(0, 20, new Color(0x201f26), 0, 518, new Color(0x0e0e16)));
-            g.fillRoundRect(21, 22, 318, 506, 36, 36);
-            g.setPaint(new RadialGradientPaint(180, 178, 155, new float[]{0, 1},
-                    new Color[]{new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), active ? 135 : 85), halo}));
-            g.fillRoundRect(23, 24, 314, 310, 34, 34);
-            g.setColor(new Color(0x100f18));
-            g.fillOval(136, 134, 88, 88);
-            g.setColor(active ? GOLD : new Color(0x211d26));
-            g.fillRect(104, 585, 152, 42);
-            g.drawImage(AssetManager.getImage("route-frame"), 0, 0, null);
-            if (hasFocus()) {
-                g.setColor(GOLD);
-                g.setStroke(new BasicStroke(3));
-                g.drawRoundRect(34, 34, 292, 480, 32, 32);
-            }
-            double fit = 64.0 / Math.max(icon.getWidth(), icon.getHeight());
-            int w = (int)(icon.getWidth() * fit), h = (int)(icon.getHeight() * fit);
             PixelArt.applyHints(g);
-            g.drawImage(icon, 180 - w / 2, 178 - h / 2, w, h, null);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            centered(g, "I".repeat(number), Theme.bold(16), Theme.TEXT, 47);
-            centered(g, style.category(), Theme.bold(18), accent, 265);
-            centered(g, title, new Font(Font.SERIF, Font.BOLD, 23), Theme.TEXT, 315);
-            Font italic = new Font(Font.SERIF, Font.ITALIC, 20);
-            String line = "";
-            int y = 398;
-            for (String word : style.description().split(" ")) {
-                if (g.getFontMetrics(italic).stringWidth(line + word) > 262) {
-                    centered(g, line.trim(), italic, Theme.TEXT, y);
-                    line = "";
-                    y += 27;
-                }
-                line += word + " ";
-            }
-            centered(g, line.trim(), italic, Theme.TEXT, y);
-            centered(g, "ENTER  [" + number + "]", Theme.bold(18), active ? Theme.INK : Theme.TEXT, 613);
-            g.dispose();
-        }
+            int w = getWidth(), h = getHeight();
+            boolean active = hasFocus() || getModel().isRollover();
+            g.setColor(Theme.PANEL);
+            g.fillRect(0, 0, w, h);
 
-        private void centered(Graphics2D g, String text, Font font, Color color, int y) {
-            g.setFont(font);
-            g.setColor(color);
-            g.drawString(text, 180 - g.getFontMetrics().stringWidth(text) / 2, y);
+            // Crop the widescreen room scene around its focal point.
+            Graphics2D preview = (Graphics2D) g.create((w - 378) / 2, 0, 378, 160);
+            DungeonBackground.paint(preview, 378, 160, room);
+            var sprite = AssetManager.getImage(style.sprite());
+            preview.drawImage(sprite, (378 - sprite.getWidth()) / 2, 120 - sprite.getHeight(), null);
+            preview.dispose();
+
+            g.setColor(style.accent());
+            g.fillRect(0, 160, w, 3);
+            g.setFont(Theme.bold(13));
+            g.drawString(style.category(), 18, 189);
+            g.setColor(Theme.TEXT);
+            g.setFont(Theme.bold(21));
+            g.drawString(room.getRoomName(), 18, 218);
+            g.setColor(new Color(0xc7d0e2));
+            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+            g.drawString(style.description(), 18, 243);
+
+            g.setColor(active ? Theme.GOLD : Theme.INK);
+            g.fillRect(16, h - 60, w - 32, 44);
+            g.setColor(active ? Theme.INK : Theme.TEXT);
+            g.setFont(Theme.bold(15));
+            g.drawString("ENTER", 30, h - 33);
+            g.drawString("[" + number + "]", w - 57, h - 33);
+            g.setColor(active ? Theme.GOLD : Theme.EDGE);
+            g.drawRect(0, 0, w - 1, h - 1);
+            if (hasFocus()) g.drawRect(2, 2, w - 5, h - 5);
+            g.dispose();
         }
     }
 }
