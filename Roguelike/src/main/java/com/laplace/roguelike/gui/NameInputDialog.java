@@ -3,58 +3,45 @@ package com.laplace.roguelike.gui;
 import javax.swing.*;
 import java.awt.*;
 
+import static com.laplace.roguelike.gui.DialogStyles.*;
+
 public class NameInputDialog extends JDialog {
-    private JTextField nameField;
-    private String playerName = null;
-    private boolean confirmed = false;
+    private String playerName;
 
     public NameInputDialog(Frame parent) {
         super(parent, "Enter Hero Name", true);
-        setSize(400, 220);
-        setLocationRelativeTo(parent);
-        setLayout(new BorderLayout());
-        getContentPane().setBackground(new Color(20, 20, 30));
+        JPanel form = new JPanel(new BorderLayout(0, 10));
+        form.setOpaque(false);
+        JTextField field = new JTextField(24);
+        field.setFont(new Font(Font.MONOSPACED, Font.BOLD, 18));
+        field.setBackground(PANEL);
+        field.setForeground(TEXT);
+        field.setCaretColor(GOLD);
+        field.setSelectionColor(SELECTED);
+        field.setSelectedTextColor(TEXT);
+        field.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(GOLD),
+                BorderFactory.createEmptyBorder(12, 14, 12, 14)));
+        JLabel caption = label("HERO NAME", 14, MUTED);
+        caption.setLabelFor(field);
+        JLabel hint = label("Press Enter to begin or Esc to go back.", 13, MUTED);
+        form.add(caption, BorderLayout.NORTH);
+        form.add(field, BorderLayout.CENTER);
+        form.add(hint, BorderLayout.SOUTH);
 
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(new Color(20, 20, 30));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = GridBagConstraints.RELATIVE;
-        gbc.insets = new Insets(10, 15, 10, 15);
-        gbc.anchor = GridBagConstraints.CENTER;
-
-        JLabel label = new JLabel("Enter Your Hero's Name:");
-        label.setFont(new Font("SansSerif", Font.BOLD, 16));
-        label.setForeground(new Color(230, 215, 120));
-        panel.add(label, gbc);
-
-        nameField = new JTextField(15);
-        nameField.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        nameField.setBackground(new Color(35, 35, 50));
-        nameField.setForeground(Color.WHITE);
-        nameField.setCaretColor(Color.WHITE);
-        panel.add(nameField, gbc);
-
-        JButton startButton = new JButton("BEGIN ADVENTURE");
-        startButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-        startButton.setForeground(Color.WHITE);
-        startButton.setBackground(new Color(60, 120, 60));
-        startButton.setFocusPainted(false);
-        startButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        startButton.addActionListener(e -> {
-            String text = nameField.getText().trim();
-            if (!text.isEmpty()) {
-                playerName = text;
-                confirmed = true;
-                dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "Name cannot be empty!", "Error", JOptionPane.WARNING_MESSAGE);
+        JButton start = Theme.button("BEGIN ADVENTURE", true);
+        start.addActionListener(e -> {
+            String text = field.getText().trim();
+            if (text.isEmpty()) {
+                hint.setText("Enter a name to begin.");
+                hint.setForeground(GOLD);
+                field.requestFocusInWindow();
+                return;
             }
+            playerName = text;
+            dispose();
         });
-        panel.add(startButton, gbc);
-
-        add(panel, BorderLayout.CENTER);
+        install(this, "NAME YOUR HERO", "player", form, field, start, Theme.button("CANCEL", false));
+        setResizable(false);
     }
 
     public String getPlayerName() {
@@ -62,6 +49,6 @@ public class NameInputDialog extends JDialog {
     }
 
     public boolean isConfirmed() {
-        return confirmed;
+        return playerName != null;
     }
 }

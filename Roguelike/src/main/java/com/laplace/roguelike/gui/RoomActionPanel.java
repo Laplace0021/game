@@ -30,10 +30,6 @@ public class RoomActionPanel extends JPanel {
     private JLabel statusLabel;
     private JTextArea logArea;
 
-    private BufferedImage chestSprite;
-    private BufferedImage potionSprite;
-    private BufferedImage monsterSprite;
-
     public RoomActionPanel(MainFrame mainFrame, Player player, Room room, int floor, int section, int clearance) {
         this.mainFrame = mainFrame;
         this.player = player;
@@ -46,28 +42,19 @@ public class RoomActionPanel extends JPanel {
                 : null;
 
         setLayout(new BorderLayout());
-        setBackground(new Color(15, 15, 22));
+        setBackground(Theme.INK);
 
-        chestSprite = AssetManager.getImage("chest");
-        potionSprite = AssetManager.getImage("potion");
-        monsterSprite = AssetManager.getImage("monster");
+        var style = RoomSelectionPanel.styleFor(room);
+        BufferedImage sprite = AssetManager.getImage(style.sprite());
+        String action = room instanceof ShopRoom ? "VISIT SHOP" : room instanceof CampfireRoom ? "REST"
+                : room instanceof TrainingRoom ? "TRAIN" : room instanceof TreasureRoom ? "OPEN CHEST" : "FIGHT";
+        statusLabel = new JLabel();
+        updateStatus();
+        add(Theme.header(room.getRoomName().toUpperCase(java.util.Locale.ROOT), statusLabel), BorderLayout.NORTH);
 
-        // Top Status Bar
-        JPanel topPanel = new JPanel(new GridLayout(1, 1));
-        topPanel.setBackground(new Color(25, 25, 35));
-        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
-
-        statusLabel = new JLabel(String.format("Hero: %s | HP: %d/%d | Gold: %d | Floor: %d | Section: %d",
-                player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), floor, section), JLabel.CENTER);
-        statusLabel.setFont(new Font("Monospaced", Font.BOLD, 14));
-        statusLabel.setForeground(new Color(230, 215, 120));
-        topPanel.add(statusLabel);
-        add(topPanel, BorderLayout.NORTH);
-
-        // Center Panel: Visual Room Rendering & Log
         JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
-        centerPanel.setBackground(new Color(15, 15, 22));
-        centerPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        centerPanel.setBackground(Theme.INK);
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
 
         JPanel visualRoom = new JPanel() {
             @Override
@@ -81,69 +68,28 @@ public class RoomActionPanel extends JPanel {
 
                 DungeonBackground.paint(g2, w, h);
 
-                String roomName = room.getRoomName();
-                g2.setColor(Color.WHITE);
-                g2.setFont(new Font("SansSerif", Font.BOLD, 14));
-                g2.drawString("Current Chamber: " + roomName, 30, 40);
-
-                if (roomName.toLowerCase().contains("enemy") || roomName.toLowerCase().contains("boss")) {
-                    if (monsterSprite != null) {
-                        g2.drawImage(monsterSprite, w / 2 - 20, h / 2 - 30, null);
-                        g2.drawString("HOSTILE ENTITY DETECTED", w / 2 - 75, h / 2 + 40);
-                    }
-                } else if (roomName.toLowerCase().contains("treasure")) {
-                    if (chestSprite != null) {
-                        g2.drawImage(chestSprite, w / 2 - 25, h / 2 - 25, null);
-                        String chestLabel = hiddenTreasureMimic == null
-                                ? "MYSTICAL TREASURE CHEST"
-                                : "SUSPICIOUS TREASURE CHEST";
-                        g2.drawString(chestLabel, w / 2 - g2.getFontMetrics().stringWidth(chestLabel) / 2,
-                                h / 2 + 40);
-                    }
-                } else if (roomName.toLowerCase().contains("shop")) {
-                    if (potionSprite != null) {
-                        g2.drawImage(potionSprite, w / 2 - 15, h / 2 - 25, null);
-                        g2.drawString("DUNGEON MERCHANT SHOP", w / 2 - 80, h / 2 + 40);
-                    }
-                } else {
-                    if (potionSprite != null) {
-                        g2.drawImage(potionSprite, w / 2 - 15, h / 2 - 25, null);
-                        g2.drawString(roomName, w / 2 - 40, h / 2 + 40);
-                    }
-                }
+                Theme.sprite(g2, sprite, w / 2, h / 2 + 62);
+                String caption = hiddenTreasureMimic != null ? "Suspicious Treasure Chest"
+                        : room instanceof TreasureRoom ? "Mystical Treasure Chest" : style.description();
+                Theme.badge(g2, caption, w / 2, h / 2 + 88, style.accent());
             }
         };
         visualRoom.setPreferredSize(new Dimension(650, 320));
-        visualRoom.setBorder(BorderFactory.createLineBorder(new Color(90, 90, 120), 2));
+        visualRoom.setBorder(BorderFactory.createLineBorder(Theme.EDGE, 1));
         centerPanel.add(visualRoom, BorderLayout.CENTER);
 
         // Action Log
-        logArea = new JTextArea("=== ENTERED CHAMBER ===\n" +
-                "You entered " + room.getRoomName() + ".\n" +
-                "Click 'Interact' to examine or enter this chamber.\n");
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        logArea.setForeground(new Color(210, 210, 220));
-        logArea.setBackground(new Color(10, 10, 15));
-        logArea.setEditable(false);
-        JScrollPane scrollPane = new JScrollPane(logArea);
-        scrollPane.setPreferredSize(new Dimension(650, 110));
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(60, 60, 80), 1));
-        centerPanel.add(scrollPane, BorderLayout.SOUTH);
-
+        logArea = new JTextArea("CHAMBER LOG\nYou entered " + room.getRoomName() + ".\n");
+        centerPanel.add(Theme.journal(logArea), BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
 
         // Bottom Action Panel
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 12));
-        bottomPanel.setBackground(new Color(25, 25, 35));
-
-        JButton btnInteract = createActionButton("Interact with Room");
-        JButton btnInventory = createActionButton("Inventory");
-        JButton btnShop = createActionButton("Visit Shop");
-        JButton btnNext = createActionButton("Next Room / Continue");
-        JButton btnMenu = createActionButton("Main Menu");
-        btnMenu.setBackground(new Color(110, 45, 45));
+        JPanel bottomPanel = Theme.actions();
+        JButton btnInteract = Theme.button(action, true);
+        JButton btnInventory = Theme.button("INVENTORY", false);
+        JButton btnNext = Theme.button("CONTINUE", true);
+        JButton btnMenu = Theme.button("MAIN MENU", false);
         btnNext.setEnabled(false);
-        btnShop.setEnabled(room instanceof ShopRoom);
 
         btnInteract.addActionListener(e -> {
             if (roomCompleted || !player.isAlive()) return;
@@ -214,14 +160,6 @@ public class RoomActionPanel extends JPanel {
             updateStatus();
         });
 
-        btnShop.addActionListener(e -> {
-            if (!(room instanceof ShopRoom) || roomCompleted) return;
-            ShopDialog shopDialog = new ShopDialog(mainFrame, player);
-            shopDialog.setVisible(true);
-            updateStatus();
-            completeRoom(btnInteract, btnNext);
-        });
-
         btnNext.addActionListener(e -> {
             if (!roomCompleted || !player.isAlive()) return;
             int maxSection = switch (floor) {
@@ -250,7 +188,6 @@ public class RoomActionPanel extends JPanel {
 
         bottomPanel.add(btnInteract);
         bottomPanel.add(btnInventory);
-        bottomPanel.add(btnShop);
         bottomPanel.add(btnNext);
         bottomPanel.add(btnMenu);
 
@@ -258,7 +195,7 @@ public class RoomActionPanel extends JPanel {
     }
 
     private void updateStatus() {
-        statusLabel.setText(String.format("Hero: %s | HP: %d/%d | Gold: %d | Floor: %d | Section: %d",
+        statusLabel.setText(String.format("%s    HP %d/%d    GOLD %d    FLOOR %d · ROOM %d",
                 player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), floor, section));
     }
 
@@ -266,20 +203,7 @@ public class RoomActionPanel extends JPanel {
         roomCompleted = true;
         interactionButton.setEnabled(false);
         nextButton.setEnabled(true);
+        nextButton.requestFocusInWindow();
         updateStatus();
-    }
-
-    private JButton createActionButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.BOLD, 13));
-        button.setForeground(Color.WHITE);
-        button.setBackground(new Color(55, 55, 80));
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(90, 90, 130), 1),
-                BorderFactory.createEmptyBorder(8, 15, 8, 15)
-        ));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return button;
     }
 }

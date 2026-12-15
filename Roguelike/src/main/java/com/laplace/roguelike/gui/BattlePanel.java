@@ -70,26 +70,19 @@ public class BattlePanel extends JPanel {
         this.room = room;
 
         setLayout(new BorderLayout());
-        setBackground(new Color(15, 15, 22));
+        setBackground(Theme.INK);
 
         playerSprite = AssetManager.getImage("player");
         enemySprite = AssetManager.getImage(getEnemySpriteKey());
 
         // Top Status Bar
-        JPanel topPanel = new JPanel(new GridLayout(1, 1));
-        topPanel.setBackground(new Color(25, 25, 35));
-        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+        statusLabel = new JLabel();
+        updateStatus();
+        add(Theme.header("BATTLE   /   " + floor + " · " + section, statusLabel), BorderLayout.NORTH);
 
-        statusLabel = new JLabel(getStatusText(), JLabel.CENTER);
-        statusLabel.setFont(new Font("Monospaced", Font.BOLD, 14));
-        statusLabel.setForeground(new Color(230, 215, 120));
-        topPanel.add(statusLabel);
-        add(topPanel, BorderLayout.NORTH);
-
-        // Center Panel: Visual Battle Arena & Log
         JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
-        centerPanel.setBackground(new Color(15, 15, 22));
-        centerPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        centerPanel.setBackground(Theme.INK);
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
 
         arenaPanel = new JPanel() {
             @Override
@@ -103,37 +96,13 @@ public class BattlePanel extends JPanel {
 
                 DungeonBackground.paint(g2, w, h);
 
-                // Draw Player
-                int pX = w / 2 - 130 + playerAnimOffset;
-                int pY = h / 2 - 30;
-                if (playerSprite != null) {
-                    g2.drawImage(playerSprite, pX, pY, null);
-                    g2.setColor(new Color(100, 200, 255));
-                    g2.setFont(new Font("SansSerif", Font.BOLD, 12));
-                    g2.drawString(player.getName() + " (Hero)", pX - 10, pY - 8);
-
-                    // Smooth HP Bar
-                    g2.setColor(Color.DARK_GRAY);
-                    g2.fillRect(pX - 10, pY - 22, 70, 6);
-                    g2.setColor(new Color(60, 200, 60));
-                    int pHpWidth = (int)(70 * Math.max(0, (double)player.getHp() / player.getMaxHp()));
-                    g2.fillRect(pX - 10, pY - 22, pHpWidth, 6);
-                }
-
-                // Draw Enemy / Boss
-                int eX = w / 2 + 80;
-                int eY = h / 2 - (enemySprite == null ? 56 : enemySprite.getHeight()) / 2;
-                if (enemySprite != null && enemy.isAlive()) {
-                    g2.drawImage(enemySprite, eX, eY, null);
-                    g2.setColor(new Color(255, 100, 100));
-                    g2.drawString(getEnemyDisplayName(), eX, eY - 8);
-
-                    // Smooth HP Bar
-                    g2.setColor(Color.DARK_GRAY);
-                    g2.fillRect(eX, eY - 22, 70, 6);
-                    g2.setColor(new Color(220, 50, 50));
-                    int eHpWidth = (int)(70 * Math.max(0, (double)enemy.getHp() / enemy.getMaxHp()));
-                    g2.fillRect(eX, eY - 22, eHpWidth, 6);
+                int base = h / 2 + 72;
+                int left = w / 2 - 155, right = w / 2 + 155;
+                Theme.sprite(g2, playerSprite, left + playerAnimOffset, base);
+                health(g2, "HERO", player.getHp(), player.getMaxHp(), left, base, new Color(0x73e3bf));
+                if (enemy.isAlive()) {
+                    Theme.sprite(g2, enemySprite, right, base);
+                    health(g2, getEnemyDisplayName(), enemy.getHp(), enemy.getMaxHp(), right, base, new Color(0xff9086));
                 }
 
                 // Render Floating Damage Numbers
@@ -145,16 +114,12 @@ public class BattlePanel extends JPanel {
                     }
                 }
 
-                // Turn Banner
-                g2.setColor(new Color(0, 0, 0, 160));
-                g2.fillRoundRect(w - 180, 25, 160, 32, 10, 10);
-                g2.setColor(isPlayerTurn ? new Color(100, 255, 100) : new Color(255, 100, 100));
-                g2.setFont(new Font("SansSerif", Font.BOLD, 13));
-                g2.drawString(isPlayerTurn ? ">> YOUR TURN <<" : ">> ENEMY TURN <<", w - 170, 46);
+                Theme.badge(g2, battleFinished ? "BATTLE OVER" : isPlayerTurn ? "YOUR TURN" : "ENEMY TURN",
+                        w / 2, 22, Theme.GOLD);
             }
         };
         arenaPanel.setPreferredSize(new Dimension(650, 320));
-        arenaPanel.setBorder(BorderFactory.createLineBorder(new Color(90, 90, 120), 2));
+        arenaPanel.setBorder(BorderFactory.createLineBorder(Theme.EDGE, 1));
         centerPanel.add(arenaPanel, BorderLayout.CENTER);
 
         // Animation Loop for Damage Numbers (~60 FPS)
@@ -167,29 +132,19 @@ public class BattlePanel extends JPanel {
         renderAnimTimer.start();
 
         // Log Area
-        logArea = new JTextArea("=== COMBAT ARENA ===\n" +
+        logArea = new JTextArea("BATTLE LOG\n" +
                 (enemy instanceof Mimic mimic && mimic.isHidden()
                         ? "A treasure chest sits in the chamber...\n"
                         : "Encountered " + enemy.getName() + "!\n") +
                 "Prepare for battle. Choose your action.\n");
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        logArea.setForeground(new Color(210, 210, 220));
-        logArea.setBackground(new Color(10, 10, 15));
-        logArea.setEditable(false);
-        JScrollPane scrollPane = new JScrollPane(logArea);
-        scrollPane.setPreferredSize(new Dimension(650, 110));
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(60, 60, 80), 1));
-        centerPanel.add(scrollPane, BorderLayout.SOUTH);
-
+        centerPanel.add(Theme.journal(logArea), BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
 
         // Bottom Action Panel
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 12));
-        bottomPanel.setBackground(new Color(25, 25, 35));
-
-        JButton btnAttack = createActionButton("Attack");
-        JButton btnInventory = createActionButton("Inventory");
-        JButton btnRun = createActionButton(room instanceof BossRoom ? "Finish Dungeon" : "Continue / Proceed");
+        JPanel bottomPanel = Theme.actions();
+        JButton btnAttack = Theme.button("ATTACK", true);
+        JButton btnInventory = Theme.button("INVENTORY", false);
+        JButton btnRun = Theme.button(room instanceof BossRoom ? "FINISH DUNGEON" : "CONTINUE", true);
         btnRun.setEnabled(false);
 
         btnAttack.addActionListener(e -> {
@@ -223,6 +178,7 @@ public class BattlePanel extends JPanel {
                             logArea.append(enemy.getName() + " was defeated! You won the battle.\n");
                             grantRoomReward(floor);
                             btnRun.setEnabled(true);
+                            btnRun.requestFocusInWindow();
                             btnAttack.setEnabled(false);
                         } else {
                             // Enemy Counter Attack
@@ -317,20 +273,22 @@ public class BattlePanel extends JPanel {
         return enemy.getName();
     }
 
+    private void health(Graphics2D g, String name, int hp, int max, int x, int base, Color color) {
+        Theme.badge(g, name + "   " + Math.max(0, hp) + "/" + max, x, base + 18, color);
+        g.setColor(Theme.INK);
+        g.fillRect(x - 85, base + 57, 170, 8);
+        g.setColor(color);
+        g.fillRect(x - 85, base + 57, 170 * Math.max(0, hp) / max, 8);
+    }
+
     private void addDamageText(int damage, boolean targetEnemy) {
         if (arenaPanel == null) return;
         int width = arenaPanel.getWidth();
         int height = arenaPanel.getHeight();
-        int spriteX = targetEnemy ? width / 2 + 80 : width / 2 - 130 + playerAnimOffset;
-        int spriteWidth = targetEnemy && enemySprite != null ? enemySprite.getWidth()
-                : playerSprite == null ? 48 : playerSprite.getWidth();
-        int spriteHeight = targetEnemy && enemySprite != null ? enemySprite.getHeight()
-                : playerSprite == null ? 56 : playerSprite.getHeight();
-        int spriteY = targetEnemy ? height / 2 - spriteHeight / 2 : height / 2 - 30;
+        int center = width / 2 + (targetEnemy ? 155 : -155 + playerAnimOffset);
         Color color = targetEnemy ? new Color(255, 95, 85) : new Color(255, 220, 100);
         synchronized (damageTexts) {
-            damageTexts.add(new DamageText("-" + damage, spriteX + spriteWidth / 2,
-                    spriteY + spriteHeight / 2, color));
+            damageTexts.add(new DamageText("-" + damage, center, height / 2 - 32, color));
         }
     }
 
@@ -358,21 +316,7 @@ public class BattlePanel extends JPanel {
     }
 
     private String getStatusText() {
-        return String.format("Hero: %s | HP: %d/%d | ATK: %d | DEF: %d | Gold: %d",
+        return String.format("%s    HP %d/%d    ATK %d    DEF %d    GOLD %d",
                 player.getName(), player.getHp(), player.getMaxHp(), player.getAtk(), player.getDef(), player.getGold());
-    }
-
-    private JButton createActionButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.BOLD, 13));
-        button.setForeground(Color.WHITE);
-        button.setBackground(new Color(55, 55, 80));
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(90, 90, 130), 1),
-                BorderFactory.createEmptyBorder(8, 15, 8, 15)
-        ));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return button;
     }
 }

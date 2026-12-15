@@ -26,7 +26,6 @@ public class RoomSelectionPanel extends JPanel {
     private final int section;
     private final int clearance;
     private JLabel statusLabel;
-    private JTextArea logArea;
 
     public RoomSelectionPanel(MainFrame mainFrame, Player player, int floor, int section, int clearance) {
         this.mainFrame = mainFrame;
@@ -38,23 +37,9 @@ public class RoomSelectionPanel extends JPanel {
         setLayout(new BorderLayout(0, 0));
         setOpaque(true);
 
-        JPanel topPanel = new JPanel(new BorderLayout(12, 0));
-        topPanel.setOpaque(false);
-        topPanel.setBorder(new EmptyBorder(16, 24, 14, 24));
-
-        JLabel heading = new JLabel("CHOOSE YOUR PATH");
-        heading.setFont(new Font(Font.MONOSPACED, Font.BOLD, 19));
-        heading.setForeground(GOLD);
-        topPanel.add(heading, BorderLayout.WEST);
-
-        statusLabel = new JLabel(getStatusText(), JLabel.RIGHT);
-        statusLabel.setFont(new Font(Font.MONOSPACED, Font.BOLD, 12));
-        statusLabel.setForeground(new Color(229, 220, 195));
-        topPanel.add(statusLabel, BorderLayout.EAST);
-        topPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(171, 136, 79, 175)),
-                new EmptyBorder(16, 24, 14, 24)));
-        add(topPanel, BorderLayout.NORTH);
+        statusLabel = new JLabel();
+        updateStatus();
+        add(Theme.header("CHOOSE YOUR PATH", statusLabel), BorderLayout.NORTH);
 
         JPanel centerPanel = new JPanel(new BorderLayout(0, 14));
         centerPanel.setOpaque(false);
@@ -78,30 +63,16 @@ public class RoomSelectionPanel extends JPanel {
         }
         centerPanel.add(cardsContainer, BorderLayout.CENTER);
 
-        logArea = new JTextArea("The corridor falls quiet. Choose carefully; every door leads somewhere different.");
-        logArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        logArea.setForeground(new Color(217, 210, 190));
-        logArea.setBackground(new Color(11, 11, 18, 225));
-        logArea.setOpaque(true);
-        logArea.setEditable(false);
-        logArea.setLineWrap(true);
-        logArea.setWrapStyleWord(true);
-        logArea.setBorder(new EmptyBorder(10, 14, 10, 14));
-        JScrollPane scrollPane = new JScrollPane(logArea);
-        scrollPane.setPreferredSize(new Dimension(650, 74));
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(107, 91, 67)));
-        scrollPane.getViewport().setOpaque(false);
-        scrollPane.setOpaque(false);
-        centerPanel.add(scrollPane, BorderLayout.SOUTH);
+        JLabel guide = new JLabel("Choose a card or press its number to enter.", JLabel.CENTER);
+        guide.setFont(Theme.bold(14));
+        guide.setForeground(Theme.TEXT);
+        centerPanel.add(guide, BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 13, 11));
-        bottomPanel.setOpaque(false);
-        bottomPanel.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(104, 84, 59, 180)));
-
-        JButton btnInventory = createActionButton("INVENTORY");
-        JButton btnStats = createActionButton("HERO STATS");
-        JButton btnMenu = createActionButton("MAIN MENU");
+        JPanel bottomPanel = Theme.actions();
+        JButton btnInventory = Theme.button("INVENTORY", false);
+        JButton btnStats = Theme.button("HERO STATS", false);
+        JButton btnMenu = Theme.button("MAIN MENU", false);
         btnMenu.setForeground(new Color(226, 169, 154));
         btnInventory.addActionListener(e -> {
             InventoryDialog dialog = new InventoryDialog(mainFrame, player);
@@ -124,12 +95,12 @@ public class RoomSelectionPanel extends JPanel {
         RoomStyle style = styleFor(room);
         CardSurface card = new CardSurface(style.accent());
         card.setLayout(new BorderLayout(0, 4));
-        card.setPreferredSize(new Dimension(224, 278));
-        card.setBorder(new EmptyBorder(13, 13, 12, 13));
+        card.setPreferredSize(new Dimension(248, 324));
+        card.setBorder(new EmptyBorder(20, 13, 24, 13));
         card.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         JLabel cardHeader = new JLabel("ROUTE 0" + cardIndex, JLabel.CENTER);
-        cardHeader.setFont(new Font(Font.MONOSPACED, Font.BOLD, 11));
+        cardHeader.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
         cardHeader.setForeground(new Color(192, 179, 150));
         card.add(cardHeader, BorderLayout.NORTH);
 
@@ -140,26 +111,22 @@ public class RoomSelectionPanel extends JPanel {
         descriptionPanel.setOpaque(false);
         descriptionPanel.setLayout(new BoxLayout(descriptionPanel, BoxLayout.Y_AXIS));
         JLabel title = new JLabel(room.getRoomName().toUpperCase(Locale.ROOT), JLabel.CENTER);
-        title.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
+        title.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
         title.setForeground(style.accent());
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         JLabel description = new JLabel(style.description(), JLabel.CENTER);
-        description.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+        description.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         description.setForeground(new Color(198, 190, 171));
         description.setAlignmentX(Component.CENTER_ALIGNMENT);
         descriptionPanel.add(title);
         descriptionPanel.add(Box.createVerticalStrut(5));
         descriptionPanel.add(description);
 
-        JButton selectButton = new JButton("ENTER CHAMBER  ›");
-        selectButton.setFont(new Font(Font.MONOSPACED, Font.BOLD, 10));
-        selectButton.setForeground(new Color(255, 239, 197));
-        selectButton.setBackground(new Color(62, 55, 47));
-        selectButton.setFocusPainted(false);
-        selectButton.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(130, 107, 74)),
-                new EmptyBorder(8, 3, 8, 3)));
-        selectButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JButton selectButton = Theme.button("ENTER CHAMBER", false);
+        selectButton.setFont(Theme.bold(13));
+        selectButton.getAccessibleContext().setAccessibleName("Enter " + room.getRoomName() + ", route " + cardIndex);
+        registerKeyboardAction(e -> selectButton.doClick(), KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_0 + cardIndex, 0),
+                WHEN_IN_FOCUSED_WINDOW);
         selectButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         selectButton.addActionListener(e -> mainFrame.showRoomAction(player, room, floor, section, clearance));
         descriptionPanel.add(Box.createVerticalStrut(12));
@@ -167,6 +134,13 @@ public class RoomSelectionPanel extends JPanel {
         card.add(descriptionPanel, BorderLayout.SOUTH);
 
         MouseAdapter hover = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (!(event.getSource() instanceof JButton) && SwingUtilities.isLeftMouseButton(event)) {
+                    selectButton.doClick();
+                }
+            }
+
             @Override
             public void mouseEntered(MouseEvent event) {
                 card.setHovered(true);
@@ -189,7 +163,7 @@ public class RoomSelectionPanel extends JPanel {
         }
     }
 
-    private RoomStyle styleFor(Room room) {
+    static RoomStyle styleFor(Room room) {
         if (room instanceof BossRoom) return new RoomStyle("boss", new Color(236, 117, 95), "!", "A deadly guardian awaits");
         if (room instanceof EnemyRoom) return new RoomStyle("goblin", new Color(213, 116, 102), "!", "Hostile creature detected");
         if (room instanceof TreasureRoom) return new RoomStyle("chest", new Color(242, 197, 98), "$", "A cache of loot lies within");
@@ -199,26 +173,13 @@ public class RoomSelectionPanel extends JPanel {
         return new RoomStyle("monster", new Color(196, 186, 159), "?", "Discover what waits inside");
     }
 
-    private JButton createActionButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font(Font.MONOSPACED, Font.BOLD, 11));
-        button.setForeground(new Color(230, 221, 196));
-        button.setBackground(new Color(43, 42, 49));
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(111, 97, 74)),
-                new EmptyBorder(8, 16, 8, 16)));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return button;
-    }
-
     private void updateStatus() {
         statusLabel.setText(getStatusText());
     }
 
     private String getStatusText() {
-        return String.format("%s   ♥ %d/%d   ◆ %d   |   FLOOR %d · ROOM %d",
-                player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), floor, section);
+        return String.format("%s    HP %d/%d    GOLD %d    LV %d",
+                player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), player.getLevel());
     }
 
     @Override
@@ -235,7 +196,7 @@ public class RoomSelectionPanel extends JPanel {
         g.dispose();
     }
 
-    private record RoomStyle(String sprite, Color accent, String symbol, String description) {}
+    record RoomStyle(String sprite, Color accent, String symbol, String description) {}
 
     private static final class CardSurface extends JPanel {
         private final Color accent;
@@ -258,10 +219,10 @@ public class RoomSelectionPanel extends JPanel {
             super.paintComponent(graphics);
             Graphics2D g = (Graphics2D) graphics.create();
             PixelArt.applyHints(g);
-            int lift = hovered ? 5 : 0;
+            int lift = hovered ? 2 : 0;
             g.setColor(new Color(0, 0, 0, hovered ? 130 : 100));
             g.fillRoundRect(4, 8, getWidth() - 8, getHeight() - 12, 12, 12);
-            g.setColor(hovered ? new Color(57, 52, 48) : new Color(35, 35, 42));
+            g.setColor(hovered ? new Color(38, 46, 67) : Theme.PANEL);
             g.fillRoundRect(3, 2 - lift, getWidth() - 6, getHeight() - 7, 12, 12);
             g.setColor(new Color(110, 101, 88));
             g.setStroke(new BasicStroke(2));

@@ -10,7 +10,7 @@ public final class DungeonBackground {
         if (width <= 0 || height <= 0) return;
         Graphics2D g = (Graphics2D) graphics.create();
         PixelArt.applyHints(g);
-        BufferedImage background = AssetManager.getImage("dungeon");
+        BufferedImage background = AssetManager.getImage("vault");
         if (background != null) g.drawImage(background, 0, 0, width, height, null);
         g.dispose();
     }
