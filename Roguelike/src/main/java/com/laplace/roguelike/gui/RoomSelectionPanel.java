@@ -17,7 +17,8 @@ import java.awt.*;
 
 public class RoomSelectionPanel extends JPanel {
     private final Player player;
-    private final JLabel statusLabel;
+    private final JLabel hero = DialogStyles.label("", 14, Theme.TEXT);
+    private final JLabel status = DialogStyles.label("", 14, Theme.TEXT);
 
     public RoomSelectionPanel(MainFrame mainFrame, Player player, int floor, int section, int clearance) {
         this.player = player;
@@ -27,9 +28,25 @@ public class RoomSelectionPanel extends JPanel {
         setLayout(new BorderLayout(0, 0));
         setOpaque(true);
 
-        statusLabel = new JLabel();
+        JPanel header = new JPanel(new GridLayout(1, 3));
+        header.setBackground(Theme.INK);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.EDGE),
+                BorderFactory.createEmptyBorder(9, 24, 9, 24)));
+        JPanel location = new JPanel(new GridLayout(2, 1));
+        location.setOpaque(false);
+        JLabel floorLabel = DialogStyles.label("FLOOR " + floor, 20, Theme.GOLD);
+        JLabel chamberLabel = DialogStyles.label("Chamber " + section, 14, Theme.TEXT);
+        floorLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        chamberLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        location.add(floorLabel);
+        location.add(chamberLabel);
+        status.setHorizontalAlignment(SwingConstants.RIGHT);
         updateStatus();
-        add(Theme.header("FLOOR " + floor + "   /   CHAMBER " + section, statusLabel), BorderLayout.NORTH);
+        header.add(hero);
+        header.add(location);
+        header.add(status);
+        add(header, BorderLayout.NORTH);
 
         Room[] choices = RoomGenerator.generateChoices(floor, section);
         JPanel routes = new JPanel(new GridLayout(1, choices.length, 18, 0));
@@ -83,12 +100,8 @@ public class RoomSelectionPanel extends JPanel {
     }
 
     private void updateStatus() {
-        statusLabel.setText(getStatusText());
-    }
-
-    private String getStatusText() {
-        return String.format("%s    HP %d/%d    GOLD %d    LV %d",
-                player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), player.getLevel());
+        hero.setText(player.getName() + "    LV " + player.getLevel());
+        status.setText("HP %d/%d    GOLD %d".formatted(player.getHp(), player.getMaxHp(), player.getGold()));
     }
 
     @Override protected void paintComponent(Graphics graphics) {
