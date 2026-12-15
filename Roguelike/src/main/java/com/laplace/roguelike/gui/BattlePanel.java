@@ -112,13 +112,12 @@ public class BattlePanel extends JPanel {
                         ? "A treasure chest sits in the chamber...\n"
                         : "Encountered " + enemy.getName() + "!\n") +
                 "Prepare for battle. Choose your action.\n");
-        centerPanel.add(Theme.journal(logArea), BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
 
         // Bottom Action Panel
         JPanel bottomPanel = Theme.actions();
         JButton btnAttack = Theme.button("ATTACK", true);
-        JButton btnInventory = Theme.button("INVENTORY", false);
+        JButton btnCharacter = Theme.button("CHARACTER", false);
         JButton btnRun = Theme.button(room instanceof BossRoom ? "FINISH DUNGEON" : "CONTINUE", true);
         btnRun.setEnabled(false);
 
@@ -150,7 +149,7 @@ public class BattlePanel extends JPanel {
                             battleFinished = true;
                             isPlayerTurn = false;
                             logArea.append(getEnemyDisplayName() + " was defeated! You won the battle.\n");
-                            grantRoomReward(floor);
+                            grantRoomReward(centerPanel, floor);
                             btnRun.setEnabled(true);
                             btnRun.requestFocusInWindow();
                             btnAttack.setEnabled(false);
@@ -194,7 +193,7 @@ public class BattlePanel extends JPanel {
             animTimer.start();
         });
 
-        btnInventory.addActionListener(e -> {
+        btnCharacter.addActionListener(e -> {
             InventoryDialog invDialog = new InventoryDialog(mainFrame, player);
             invDialog.setVisible(true);
             updateStatus();
@@ -219,7 +218,8 @@ public class BattlePanel extends JPanel {
         });
 
         bottomPanel.add(btnAttack);
-        bottomPanel.add(btnInventory);
+        bottomPanel.add(btnCharacter);
+        bottomPanel.add(Theme.logButton(logArea));
         bottomPanel.add(btnRun);
 
         add(bottomPanel, BorderLayout.SOUTH);
@@ -323,13 +323,14 @@ public class BattlePanel extends JPanel {
         g.dispose();
     }
 
-    private void grantRoomReward(int floor) {
+    private void grantRoomReward(JPanel centerPanel, int floor) {
         if (rewardGranted) return;
         if (room instanceof EnemyRoom) {
-            RewardManager.giveEnemyRoomReward(player, floor);
+            RewardPanel.showIn(centerPanel, "BATTLE REWARDS", RewardManager.giveEnemyRoomReward(player, floor));
             logArea.append("You received the monster-room reward.\n");
         } else if (room instanceof TreasureRoom) {
-            RewardManager.giveTreasureRoomReward(player, floor, true);
+            RewardPanel.showIn(centerPanel, "MIMIC REWARDS",
+                    RewardManager.giveTreasureRoomReward(player, floor, true));
             logArea.append("You claimed the treasure.\n");
         } else if (room instanceof BossRoom) {
             logArea.append("The path out of the dungeon is open.\n");

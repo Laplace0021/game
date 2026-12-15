@@ -151,7 +151,7 @@ public class GamePanel extends JPanel {
         btnSkill = createActionButton("2. Heavy Strike");
         btnPotion = createActionButton("3. Use Potion");
         btnNextRoom = createActionButton("4. Next Room");
-        btnInventory = createActionButton("Inventory");
+        btnInventory = createActionButton("Character");
         btnMenu = createActionButton("Main Menu");
         btnMenu.setBackground(new Color(110, 45, 45));
 
@@ -235,8 +235,8 @@ public class GamePanel extends JPanel {
         });
 
         btnInventory.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Inventory:\n- Wooden Sword (+5 ATK)\n- Health Potion (x3)\n- Iron Armor (+4 DEF)",
-                "Inventory", JOptionPane.INFORMATION_MESSAGE));
+                "Character:\n- Wooden Sword (+5 ATK)\n- Health Potion (x3)\n- Iron Armor (+4 DEF)",
+                "Character", JOptionPane.INFORMATION_MESSAGE));
 
         btnMenu.addActionListener(e -> mainFrame.showMenuPanel());
 

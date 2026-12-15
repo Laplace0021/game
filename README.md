@@ -16,7 +16,7 @@ mvn compile exec:java
 
 Pastikan kedua pemeriksaan versi menunjukkan Java 21. Jika muncul `release version 21 not supported`, arahkan `JAVA_HOME` ke folder JDK 21 dan letakkan direktori `bin`-nya di awal `PATH`. Jika Maven tidak menemukan proyek, pastikan direktori aktif berisi `pom.xml`.
 
-Tunggu menu **Rogue Dungeon**. Pilih **Begin Adventure**, masukkan nama hero, lalu konfirmasi. Klik kartu tujuan atau tekan angka yang tertera pada kartu lalu gunakan tombol aksi ruangan, misalnya **Fight** atau **Rest**. Gunakan tombol di jendela game, bukan terminal. Tutup jendela untuk berhenti.
+Tunggu menu **Rogue Dungeon**. Pilih **Begin Adventure**, masukkan nama hero, lalu konfirmasi. Klik kartu tujuan atau tekan angka yang tertera pada kartu untuk masuk. Di Campfire, HP pulih otomatis. Klik di mana saja setelah pesan pemulihan muncul untuk lanjut. Gunakan tombol di jendela game, bukan terminal. Tutup jendela untuk berhenti.
 
 ## Struktur
 

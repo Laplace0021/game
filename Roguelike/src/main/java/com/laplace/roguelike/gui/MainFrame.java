@@ -2,7 +2,9 @@ package com.laplace.roguelike.gui;
 
 import com.laplace.roguelike.entity.Player;
 import com.laplace.roguelike.entity.Enemy;
+import com.laplace.roguelike.room.EnemyRoom;
 import com.laplace.roguelike.room.Room;
+import com.laplace.roguelike.room.ShopRoom;
 
 import javax.swing.*;
 import java.awt.*;
@@ -41,7 +43,14 @@ public class MainFrame extends JFrame {
     }
 
     public void showRoomAction(Player player, Room room, int floor, int section, int clearance) {
-        showScreen(new RoomActionPanel(this, player, room, floor, section, clearance));
+        if (room instanceof EnemyRoom monster) {
+            Enemy enemy = monster.createEnemy(player, clearance, floor);
+            showBattle(player, enemy, room, floor, section, clearance);
+            return;
+        }
+        RoomActionPanel panel = new RoomActionPanel(this, player, room, floor, section, clearance);
+        showScreen(panel);
+        if (room instanceof ShopRoom) panel.visitShop();
     }
 
     public void showBattle(Player player, Enemy enemy, Room room, int floor, int section, int clearance) {

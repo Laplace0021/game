@@ -17,17 +17,36 @@ import java.awt.*;
 
 public class RoomSelectionPanel extends JPanel {
     private final Player player;
-    private final JLabel statusLabel;
+    private final JLabel hero = DialogStyles.label("", 14, Theme.TEXT);
+    private final JLabel status = DialogStyles.label("", 14, Theme.TEXT);
 
     public RoomSelectionPanel(MainFrame mainFrame, Player player, int floor, int section, int clearance) {
         this.player = player;
+        // Start on the panel so the first route only lights up on hover or Tab.
+        setFocusable(true);
 
         setLayout(new BorderLayout(0, 0));
         setOpaque(true);
 
-        statusLabel = new JLabel();
+        JPanel header = new JPanel(new GridLayout(1, 3));
+        header.setBackground(Theme.INK);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.EDGE),
+                BorderFactory.createEmptyBorder(9, 24, 9, 24)));
+        JPanel location = new JPanel(new GridLayout(2, 1));
+        location.setOpaque(false);
+        JLabel floorLabel = DialogStyles.label("FLOOR " + floor, 20, Theme.GOLD);
+        JLabel chamberLabel = DialogStyles.label("Chamber " + section, 14, Theme.TEXT);
+        floorLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        chamberLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        location.add(floorLabel);
+        location.add(chamberLabel);
+        status.setHorizontalAlignment(SwingConstants.RIGHT);
         updateStatus();
-        add(Theme.header("FLOOR " + floor + "   /   CHAMBER " + section, statusLabel), BorderLayout.NORTH);
+        header.add(hero);
+        header.add(location);
+        header.add(status);
+        add(header, BorderLayout.NORTH);
 
         Room[] choices = RoomGenerator.generateChoices(floor, section);
         JPanel routes = new JPanel(new GridLayout(1, choices.length, 18, 0));
@@ -55,23 +74,17 @@ public class RoomSelectionPanel extends JPanel {
         add(center, BorderLayout.CENTER);
 
         JPanel bottomPanel = Theme.actions();
-        JButton btnInventory = Theme.button("INVENTORY", false);
-        JButton btnStats = Theme.button("HERO STATS", false);
+        JButton btnCharacter = Theme.button("CHARACTER", false);
         JButton btnMenu = Theme.button("MAIN MENU", false);
         btnMenu.setForeground(new Color(226, 169, 154));
-        btnInventory.addActionListener(e -> {
+        btnCharacter.addActionListener(e -> {
             InventoryDialog dialog = new InventoryDialog(mainFrame, player);
             dialog.setVisible(true);
+            requestFocus();
             updateStatus();
         });
-        btnStats.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                String.format("Hero Stats:\nName: %s\nLevel: %d\nHP: %d/%d\nAttack: %d\nDefense: %d\nGold: %d",
-                        player.getName(), player.getLevel(), player.getHp(), player.getMaxHp(),
-                        player.getAtk(), player.getDef(), player.getGold()),
-                "Hero Stats", JOptionPane.INFORMATION_MESSAGE));
         btnMenu.addActionListener(e -> mainFrame.showMenuPanel());
-        bottomPanel.add(btnInventory);
-        bottomPanel.add(btnStats);
+        bottomPanel.add(btnCharacter);
         bottomPanel.add(btnMenu);
         add(bottomPanel, BorderLayout.SOUTH);
     }
@@ -87,12 +100,8 @@ public class RoomSelectionPanel extends JPanel {
     }
 
     private void updateStatus() {
-        statusLabel.setText(getStatusText());
-    }
-
-    private String getStatusText() {
-        return String.format("%s    HP %d/%d    GOLD %d    LV %d",
-                player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), player.getLevel());
+        hero.setText(player.getName() + "    LV " + player.getLevel());
+        status.setText("HP %d/%d    GOLD %d".formatted(player.getHp(), player.getMaxHp(), player.getGold()));
     }
 
     @Override protected void paintComponent(Graphics graphics) {
