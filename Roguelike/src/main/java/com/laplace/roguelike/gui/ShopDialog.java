@@ -28,7 +28,7 @@ public class ShopDialog extends JDialog {
         items.list.setSelectedIndex(0);
         buy.addActionListener(e -> purchase());
         DialogStyles.install(this, "DUNGEON MERCHANT", "shop", items, items.list,
-                buy, Theme.button("LEAVE SHOP", false));
+                buy, Theme.button("EXIT", false));
     }
 
     private void inspect() {

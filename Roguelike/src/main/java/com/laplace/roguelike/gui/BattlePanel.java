@@ -112,7 +112,6 @@ public class BattlePanel extends JPanel {
                         ? "A treasure chest sits in the chamber...\n"
                         : "Encountered " + enemy.getName() + "!\n") +
                 "Prepare for battle. Choose your action.\n");
-        centerPanel.add(Theme.journal(logArea), BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
 
         // Bottom Action Panel
@@ -220,6 +219,7 @@ public class BattlePanel extends JPanel {
 
         bottomPanel.add(btnAttack);
         bottomPanel.add(btnCharacter);
+        bottomPanel.add(Theme.logButton(logArea));
         bottomPanel.add(btnRun);
 
         add(bottomPanel, BorderLayout.SOUTH);

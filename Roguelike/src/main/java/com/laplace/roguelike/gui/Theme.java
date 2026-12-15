@@ -73,38 +73,24 @@ final class Theme {
         return row;
     }
 
-    static JScrollPane journal(JTextArea log) {
-        log.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
-        log.setForeground(TEXT);
-        log.setBackground(PANEL);
-        log.setEditable(false);
-        log.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent event) {
-                SwingUtilities.invokeLater(() -> log.setCaretPosition(log.getDocument().getLength()));
-            }
-            public void removeUpdate(javax.swing.event.DocumentEvent event) {}
-            public void changedUpdate(javax.swing.event.DocumentEvent event) {}
+    static JButton logButton(JTextArea log) {
+        JButton button = button("LOG", false);
+        button.addActionListener(e -> {
+            log.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+            log.setForeground(TEXT);
+            log.setBackground(PANEL);
+            log.setEditable(false);
+            log.setLineWrap(true);
+            log.setWrapStyleWord(true);
+            log.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+            log.setCaretPosition(log.getDocument().getLength());
+            JScrollPane scroll = new JScrollPane(log);
+            DialogStyles.styleScrollBar(scroll);
+            scroll.setPreferredSize(new Dimension(560, 280));
+            JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(button), scroll, "Log", JOptionPane.PLAIN_MESSAGE);
+            button.requestFocusInWindow();
         });
-        log.setLineWrap(true);
-        log.setWrapStyleWord(true);
-        log.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
-        JScrollPane scroll = new JScrollPane(log);
-        scroll.getVerticalScrollBar().setUI(new javax.swing.plaf.basic.BasicScrollBarUI() {
-            @Override protected void configureScrollBarColors() {
-                thumbColor = EDGE;
-                trackColor = INK;
-            }
-            private JButton spacer() {
-                JButton spacer = new JButton();
-                spacer.setPreferredSize(new Dimension());
-                return spacer;
-            }
-            @Override protected JButton createDecreaseButton(int orientation) { return spacer(); }
-            @Override protected JButton createIncreaseButton(int orientation) { return spacer(); }
-        });
-        scroll.setPreferredSize(new Dimension(650, 106));
-        scroll.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, GOLD));
-        return scroll;
+        return button;
     }
 
     static void sprite(Graphics2D g, BufferedImage image, int x, int base) {
