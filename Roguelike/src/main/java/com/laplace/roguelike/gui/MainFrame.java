@@ -11,10 +11,18 @@ public class MainFrame extends JFrame {
     CardLayout cardLayout = new CardLayout();
     JPanel containerPanel = new JPanel(cardLayout);
     MenuPanel menuPanel;
-    private int battleCardId;
+    private JPanel current;
 
     public MainFrame() {
-        super("Rogue Dungeon - Do Swarm & Gemini");
+        super("Rogue Dungeon");
+        setMinimumSize(new Dimension(900, 620));
+        UIManager.put("OptionPane.background", Theme.INK);
+        UIManager.put("Panel.background", Theme.INK);
+        UIManager.put("OptionPane.messageForeground", Theme.TEXT);
+        UIManager.put("OptionPane.messageFont", new Font(Font.SANS_SERIF, Font.PLAIN, 16));
+        UIManager.put("Button.background", Theme.GOLD);
+        UIManager.put("Button.foreground", Theme.INK);
+        UIManager.put("Button.disabledText", new Color(0x9199ae));
         setSize(950, 650);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -29,26 +37,31 @@ public class MainFrame extends JFrame {
     }
 
     public void showRoomSelection(Player player, int floor, int section, int clearance) {
-        RoomSelectionPanel roomPanel = new RoomSelectionPanel(this, player, floor, section, clearance);
-        containerPanel.add(roomPanel, "ROOM_SEL_" + floor + "_" + section + "_" + clearance);
-        cardLayout.show(containerPanel, "ROOM_SEL_" + floor + "_" + section + "_" + clearance);
+        showScreen(new RoomSelectionPanel(this, player, floor, section, clearance));
     }
 
     public void showRoomAction(Player player, Room room, int floor, int section, int clearance) {
-        RoomActionPanel actionPanel = new RoomActionPanel(this, player, room, floor, section, clearance);
-        containerPanel.add(actionPanel, "ROOM_ACT_" + floor + "_" + section + "_" + clearance);
-        cardLayout.show(containerPanel, "ROOM_ACT_" + floor + "_" + section + "_" + clearance);
+        showScreen(new RoomActionPanel(this, player, room, floor, section, clearance));
     }
 
     public void showBattle(Player player, Enemy enemy, Room room, int floor, int section, int clearance) {
-        String cardName = "BATTLE_" + (++battleCardId);
-        BattlePanel battlePanel = new BattlePanel(this, player, enemy, room, floor, section, clearance);
-        containerPanel.add(battlePanel, cardName);
-        cardLayout.show(containerPanel, cardName);
+        showScreen(new BattlePanel(this, player, enemy, room, floor, section, clearance));
     }
 
     public void showMenuPanel() {
-        cardLayout.show(containerPanel, "MENU");
+        showScreen(menuPanel);
+    }
+
+    private void showScreen(JPanel screen) {
+        if (current != null) containerPanel.remove(current);
+        current = screen == menuPanel ? null : screen;
+        if (current != null) containerPanel.add(current, "PLAY");
+        cardLayout.show(containerPanel, current == null ? "MENU" : "PLAY");
+        SwingUtilities.invokeLater(() -> {
+            if (!isFocused()) requestFocus();
+            Component first = getFocusTraversalPolicy().getFirstComponent(this);
+            if (first != null) first.requestFocusInWindow();
+        });
     }
 
     public static void main(String[] args) {
