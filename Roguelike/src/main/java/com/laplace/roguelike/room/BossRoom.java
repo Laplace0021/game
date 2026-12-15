@@ -10,7 +10,7 @@ public class BossRoom extends Room{
     }
 
     public Boss createBoss(Player player) {
-        return new Boss("Minotaur", (int) (player.getLevel() * 1.5), 100000, 5000, 500);
+        return new Boss("Minotaur", (int) (player.getLevel() * 1.5), 15000, 1000, 500);
     }
 
     @Override

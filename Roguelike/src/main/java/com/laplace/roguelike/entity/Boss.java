@@ -13,7 +13,7 @@ public class Boss extends Enemy{
         int received = super.receiveDamage(damage, ignoreDefense);
         if (!isEnraged && this.getHp() <= (this.getMaxHp()/2) && this.isAlive()) {
             isEnraged =true;
-            int atkBoost = 2000;
+            int atkBoost = 500;
             int defBoost = 300;
 
             addAtk(atkBoost);
