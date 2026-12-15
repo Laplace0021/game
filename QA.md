@@ -9,7 +9,7 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 - [ ] Selesaikan satu perjalanan tanpa restart: floor 1 bagian 1–6 → floor 2 bagian 1–7 → floor 3 bagian 1–8. Pastikan hero, barang dan gold terbawa. Prioritaskan Training dan pulihkan HP sebelum Boss.
 - [ ] Pada perjalanan terpisah, terus bertarung tanpa menyembuhkan hero sampai HP habis. Tutup **Game Over** dan mulai lagi. Pastikan hero baru mulai dari awal tanpa hadiah lama.
 
-- [ ] **Inventory** — Pasang pedang dan armor. Periksa kedua slot dan label EQUIPPED, lalu bandingkan perubahan ATK atau DEF dengan nilai aktual setelah mengganti item. Coba gunakan potion saat HP hampir penuh dan pastikan prediksi berhenti di HP maksimum.
+- [ ] **Inventory** — Pasang pedang dan armor. Periksa kedua slot dan label EQUIPPED, lalu bandingkan perubahan ATK atau DEF dengan nilai aktual setelah mengganti item. Coba gunakan potion saat HP hampir penuh dan pastikan prediksi berhenti di HP maksimum. Saat HP penuh, tombol HP FULL harus nonaktif dan stok tetap. Pastikan item di bawah baris keempat dapat dipilih dengan menggulir tas.
 
 ## Per ruangan
 

@@ -21,7 +21,8 @@ public class HealingPotion extends BaseItem implements Usable {
 
     @Override
     public void use(Player player) {
+        int before = player.getHp();
         player.heal(healAmount);
-        System.out.println(player.getName()+" healed"+ healAmount+" HP");
+        System.out.println(player.getName() + " healed " + (player.getHp() - before) + " HP");
     }
 }

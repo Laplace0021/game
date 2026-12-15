@@ -19,6 +19,9 @@ public class Player extends Entity {
         inventory = new Inventory();
     }
 
+    public int getExp() { return exp; }
+    public int getRequiredExp() { return RequiredExp; }
+
     public void addExp(int amount){
         exp += amount;
 

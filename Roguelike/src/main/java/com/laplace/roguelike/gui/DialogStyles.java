@@ -66,6 +66,31 @@ final class DialogStyles {
         dialog.setLocationRelativeTo(dialog.getOwner());
     }
 
+    static void styleScrollBar(JScrollPane scroll) {
+        scroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
+            @Override protected void configureScrollBarColors() {
+                trackColor = Theme.INK;
+                thumbColor = LINE;
+                thumbHighlightColor = SELECTED;
+                thumbLightShadowColor = LINE;
+                thumbDarkShadowColor = Theme.INK;
+            }
+
+            @Override protected JButton createDecreaseButton(int orientation) {
+                JButton button = new JButton();
+                button.setFocusable(false);
+                button.setVisible(false);
+                button.setPreferredSize(new Dimension(0, 0));
+                return button;
+            }
+
+            @Override protected JButton createIncreaseButton(int orientation) {
+                return createDecreaseButton(orientation);
+            }
+        });
+        scroll.getVerticalScrollBar().setPreferredSize(new Dimension(10, 0));
+    }
+
     record ItemRow(BaseItem item, String tag) {
         @Override public String toString() {
             return item.getName() + "  " + tag;
@@ -119,28 +144,7 @@ final class DialogStyles {
                 }
             });
             JScrollPane scroll = new JScrollPane(list);
-            scroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
-                @Override protected void configureScrollBarColors() {
-                    trackColor = Theme.INK;
-                    thumbColor = LINE;
-                    thumbHighlightColor = SELECTED;
-                    thumbLightShadowColor = LINE;
-                    thumbDarkShadowColor = Theme.INK;
-                }
-
-                @Override protected JButton createDecreaseButton(int orientation) {
-                    JButton button = new JButton();
-                    button.setFocusable(false);
-                    button.setVisible(false);
-                    button.setPreferredSize(new Dimension(0, 0));
-                    return button;
-                }
-
-                @Override protected JButton createIncreaseButton(int orientation) {
-                    return createDecreaseButton(orientation);
-                }
-            });
-            scroll.getVerticalScrollBar().setPreferredSize(new Dimension(10, 0));
+            styleScrollBar(scroll);
             scroll.setBorder(createLineBorder(LINE));
             scroll.getViewport().setBackground(PANEL);
             list.addFocusListener(new FocusAdapter() {
@@ -184,19 +188,6 @@ final class DialogStyles {
             columns.add(details);
             add(columns, BorderLayout.CENTER);
             add(status, BorderLayout.SOUTH);
-        }
-
-        void showEmpty() {
-            BorderLayout layout = (BorderLayout) getLayout();
-            remove(layout.getLayoutComponent(BorderLayout.CENTER));
-            JLabel empty = label("Your backpack is empty.", 17, TEXT);
-            empty.setHorizontalAlignment(SwingConstants.CENTER);
-            empty.setOpaque(true);
-            empty.setBackground(PANEL);
-            empty.setBorder(createLineBorder(LINE));
-            add(empty, BorderLayout.CENTER);
-            revalidate();
-            repaint();
         }
 
         void showItem(BaseItem item, String value) {
