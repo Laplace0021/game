@@ -8,7 +8,7 @@ import com.laplace.roguelike.enums.ItemRarity;
 import javax.swing.*;
 import java.awt.*;
 
-public class ShopDialog extends JDialog {
+public class ShopDialog extends GameOverlay {
     private final Player player;
     private final DialogStyles.Items items;
     private final JButton buy = Theme.button("BUY ITEM", true);
@@ -17,8 +17,8 @@ public class ShopDialog extends JDialog {
     };
     private final boolean[] soldOut = new boolean[stock.length];
 
-    public ShopDialog(Frame parent, Player player) {
-        super(parent, "Dungeon Merchant", true);
+    public ShopDialog(MainFrame parent, Player player, Runnable onClose) {
+        super(parent, onClose);
         this.player = player;
         items = new DialogStyles.Items("FOR SALE", player);
         for (BaseItem item : stock) {

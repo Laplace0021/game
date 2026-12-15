@@ -87,8 +87,7 @@ final class Theme {
             JScrollPane scroll = new JScrollPane(log);
             DialogStyles.styleScrollBar(scroll);
             scroll.setPreferredSize(new Dimension(560, 280));
-            JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(button), scroll, "Log", JOptionPane.PLAIN_MESSAGE);
-            button.requestFocusInWindow();
+            GameOverlay.message(button, "Log", scroll, button::requestFocusInWindow);
         });
         return button;
     }

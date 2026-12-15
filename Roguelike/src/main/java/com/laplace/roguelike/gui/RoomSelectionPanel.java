@@ -56,7 +56,9 @@ public class RoomSelectionPanel extends JPanel {
             int number = i + 1;
             RouteCard card = new RouteCard(room, number);
             card.addActionListener(e -> mainFrame.showRoomAction(player, room, floor, section, clearance));
-            registerKeyboardAction(e -> card.doClick(), KeyStroke.getKeyStroke(KeyEvent.VK_0 + number, 0),
+            registerKeyboardAction(e -> {
+                if (!mainFrame.getGlassPane().isVisible()) card.doClick();
+            }, KeyStroke.getKeyStroke(KeyEvent.VK_0 + number, 0),
                     WHEN_IN_FOCUSED_WINDOW);
             routes.add(card);
         }
@@ -77,12 +79,10 @@ public class RoomSelectionPanel extends JPanel {
         JButton btnCharacter = Theme.button("CHARACTER", false);
         JButton btnMenu = Theme.button("MAIN MENU", false);
         btnMenu.setForeground(new Color(226, 169, 154));
-        btnCharacter.addActionListener(e -> {
-            InventoryDialog dialog = new InventoryDialog(mainFrame, player);
-            dialog.setVisible(true);
-            requestFocus();
+        btnCharacter.addActionListener(e -> new InventoryDialog(mainFrame, player, () -> {
+            requestFocusInWindow();
             updateStatus();
-        });
+        }));
         btnMenu.addActionListener(e -> mainFrame.showMenuPanel());
         bottomPanel.add(btnCharacter);
         bottomPanel.add(btnMenu);

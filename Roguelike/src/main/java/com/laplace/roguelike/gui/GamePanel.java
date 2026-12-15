@@ -234,9 +234,9 @@ public class GamePanel extends JPanel {
             repaint();
         });
 
-        btnInventory.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Character:\n- Wooden Sword (+5 ATK)\n- Health Potion (x3)\n- Iron Armor (+4 DEF)",
-                "Character", JOptionPane.INFORMATION_MESSAGE));
+        btnInventory.addActionListener(e -> GameOverlay.message(this, "Character",
+                DialogStyles.label("<html>Wooden Sword (+5 ATK)<br>Health Potion (x3)<br>Iron Armor (+4 DEF)</html>",
+                        15, Theme.TEXT), btnInventory::requestFocusInWindow));
 
         btnMenu.addActionListener(e -> mainFrame.showMenuPanel());
 
@@ -275,7 +275,7 @@ public class GamePanel extends JPanel {
 
                 if (playerHp <= 0) {
                     logArea.append("=== YOU DIED ===\nGame Over. Return to menu or restart.\n");
-                    JOptionPane.showMessageDialog(this, "You were slain in the dungeon...", "Game Over", JOptionPane.ERROR_MESSAGE);
+                    mainFrame.finishRun(false);
                 }
             }
 
