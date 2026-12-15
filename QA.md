@@ -13,6 +13,8 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 
 ## Per ruangan
 
+- [ ] **Hadiah** — Tanpa membuka Log, periksa gold, EXP jika ada, kenaikan level, ikon dan nama item setelah Monster, Treasure dan Mimic. Pastikan nilai duplikat sudah termasuk dalam total gold dan hadiah tetap terlihat sampai Continue.
+
 Pilih **Fight** (Monster dan Boss) atau **Open Chest** (Treasure), lalu **Continue** setelah selesai. Buka dan tutup **Log** di ruangan dan battle; catatan tidak tampil permanen. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
 
 - [ ] **Monster** — Tekan **Attack**, tunggu serangan balik, ulangi sampai musuh kalah. Pastikan HP berubah, hadiah diberikan sekali, serangan terkunci dan lanjut membuka pilihan berikutnya.

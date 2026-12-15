@@ -149,7 +149,7 @@ public class BattlePanel extends JPanel {
                             battleFinished = true;
                             isPlayerTurn = false;
                             logArea.append(getEnemyDisplayName() + " was defeated! You won the battle.\n");
-                            grantRoomReward(floor);
+                            grantRoomReward(centerPanel, floor);
                             btnRun.setEnabled(true);
                             btnRun.requestFocusInWindow();
                             btnAttack.setEnabled(false);
@@ -323,13 +323,14 @@ public class BattlePanel extends JPanel {
         g.dispose();
     }
 
-    private void grantRoomReward(int floor) {
+    private void grantRoomReward(JPanel centerPanel, int floor) {
         if (rewardGranted) return;
         if (room instanceof EnemyRoom) {
-            RewardManager.giveEnemyRoomReward(player, floor);
+            RewardPanel.showIn(centerPanel, "BATTLE REWARDS", RewardManager.giveEnemyRoomReward(player, floor));
             logArea.append("You received the monster-room reward.\n");
         } else if (room instanceof TreasureRoom) {
-            RewardManager.giveTreasureRoomReward(player, floor, true);
+            RewardPanel.showIn(centerPanel, "MIMIC REWARDS",
+                    RewardManager.giveTreasureRoomReward(player, floor, true));
             logArea.append("You claimed the treasure.\n");
         } else if (room instanceof BossRoom) {
             logArea.append("The path out of the dungeon is open.\n");

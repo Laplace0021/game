@@ -134,7 +134,8 @@ public class RoomActionPanel extends JPanel {
                     logArea.append("The treasure chest springs to life!\n");
                     mainFrame.showBattle(player, hiddenTreasureMimic, room, floor, section, clearance);
                 } else {
-                    RewardManager.giveTreasureRoomReward(player, floor, false);
+                    RewardPanel.showIn(centerPanel, "TREASURE FOUND",
+                            RewardManager.giveTreasureRoomReward(player, floor, false));
                     logArea.append("You opened the chest safely and claimed its reward.\n");
                     completeRoom(btnInteract, btnNext);
                 }
