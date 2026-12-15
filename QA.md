@@ -1,0 +1,30 @@
+# QA manual Rogue Dungeon
+
+Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mulai dari [panduan instalasi](README.md). Setelah game terbuka, jangan ketik apa pun di terminal. Di setiap langkah, pastikan jendela tetap responsif, tidak ada exception dan satu klik lanjut hanya memindahkan satu bagian. Catat floor, bagian, HP, aksi terakhir dan tangkapan layar bila gagal.
+
+## Alur utama
+
+- [ ] Buka **Begin Adventure**. Nama kosong ditolak; isi nama valid dan konfirmasi. Pastikan nama benar pada floor 1 bagian 1.
+- [ ] Pilih **Enter Chamber**. Pastikan lanjut terkunci sebelum ruangan selesai. Buka dan tutup **Inventory** tanpa berpindah ruangan.
+- [ ] Selesaikan satu perjalanan tanpa restart: floor 1 bagian 1–6 → floor 2 bagian 1–7 → floor 3 bagian 1–8. Pastikan hero, barang dan gold terbawa. Prioritaskan Training dan pulihkan HP sebelum Boss.
+- [ ] Pada perjalanan terpisah, terus bertarung tanpa menyembuhkan hero sampai HP habis. Tutup **Game Over** dan mulai lagi. Pastikan hero baru mulai dari awal tanpa hadiah lama.
+
+## Per ruangan
+
+Pilih **Interact with Room** kecuali jika disebutkan lain. Untuk event gunakan **Next Room / Continue**; setelah pertarungan biasa gunakan **Continue / Proceed**. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
+
+- [ ] **Monster** — Tekan **Attack**, tunggu serangan balik, ulangi sampai musuh kalah. Pastikan HP berubah, hadiah diberikan sekali, serangan terkunci dan lanjut membuka pilihan berikutnya.
+- [ ] **Boss** — Di floor 3 bagian 8 hanya ada Boss. Kalahkan Minotaur, pilih **Finish Dungeon**, periksa dialog **Victory** lalu tutup. Menu harus muncul, bukan floor 4.
+- [ ] **Treasure biasa** — Cari kartu Treasure di floor 1 bagian 6 atau floor 2 bagian 7. Buka peti, periksa kenaikan gold dan hadiah tanpa battle. Interaksi kedua tidak boleh menggandakan hadiah.
+- [ ] **Treasure Mimic** — Ulangi Treasure hingga peti memicu battle. Serang, periksa perubahan peti menjadi Mimic saat serangan balasan pertama. Kalahkan Mimic, cek hadiah sekali lalu lanjut.
+- [ ] **Campfire** — Masuk dengan HP berkurang (tersedia di floor 3 bagian 7). Istirahat memulihkan HP tepat ke maksimum. Pastikan lanjut juga berfungsi jika HP sudah penuh.
+- [ ] **Training** — Catat statistik di **Hero Stats**. Pilih Attack, Defense atau Max HP pada dialog. Periksa kenaikan atribut dan pesan EXP, lalu lanjut. Uji pilihan lain pada kunjungan berikutnya.
+- [ ] **Shop** — Gunakan **Visit Shop** di floor 2 atau 3 bagian 4. Pilih barang terjangkau, klik **Buy Item** dan cek gold serta inventaris. Coba pembelian dengan dana kurang; saldo tidak boleh negatif. Klik **Leave Shop** lalu lanjut. Ulangi tanpa membeli.
+
+## Batas perubahan
+
+- Accessibility Lead: paket `gui/` dan `src/main/resources/` di modul Roguelike. Mulai dari hasil visual terbaru, jangan menimpa pekerjaan visual yang belum diintegrasikan.
+- CI Optimiser: `.github/`, `Roguelike/pom.xml` dan `Roguelike/src/test/`.
+- Project Lead: README, checklist ini, `.gitignore`, integrasi logika di luar GUI dan keputusan merge. Koordinasikan perpindahan kepemilikan sebelum mengedit file lintas area.
+
+Tahan merge sampai hasil visual pengguna tersedia, build dari checkout bersih berhasil, dan alur akhir diuji pada gabungan perubahan.
