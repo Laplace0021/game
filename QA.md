@@ -5,11 +5,11 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 ## Alur utama
 
 - [ ] Buka **Begin Adventure**. Nama kosong ditolak; isi nama valid dan konfirmasi. Pastikan nama benar pada floor 1 bagian 1.
-- [ ] Klik kartu **Enter**. Di ruangan berikutnya, coba tekan angka pada kartu. Pastikan lanjut terkunci sebelum ruangan selesai. Buka dan tutup **Inventory** tanpa berpindah ruangan.
+- [ ] Saat penunjuk di luar kartu, pastikan tidak ada kartu tersorot sebelum menekan Tab. Klik kartu **Enter**. Di ruangan berikutnya, coba tekan angka pada kartu. Pastikan lanjut terkunci sebelum ruangan selesai. Buka dan tutup **Character** tanpa berpindah ruangan.
 - [ ] Selesaikan satu perjalanan tanpa restart: floor 1 bagian 1–6 → floor 2 bagian 1–7 → floor 3 bagian 1–8. Pastikan hero, barang dan gold terbawa. Prioritaskan Training dan pulihkan HP sebelum Boss.
 - [ ] Pada perjalanan terpisah, terus bertarung tanpa menyembuhkan hero sampai HP habis. Tutup **Game Over** dan mulai lagi. Pastikan hero baru mulai dari awal tanpa hadiah lama.
 
-- [ ] **Inventory** — Pasang pedang dan armor. Periksa kedua slot dan label EQUIPPED, lalu bandingkan perubahan ATK atau DEF dengan nilai aktual setelah mengganti item. Coba gunakan potion saat HP hampir penuh dan pastikan prediksi berhenti di HP maksimum. Saat HP penuh, tombol HP FULL harus nonaktif dan stok tetap. Pastikan item di bawah baris keempat dapat dipilih dengan menggulir tas.
+- [ ] **Character** — Pasang pedang dan armor. Periksa kedua slot dan label EQUIPPED, lalu bandingkan perubahan ATK atau DEF dengan nilai aktual setelah mengganti item. Coba gunakan potion saat HP hampir penuh dan pastikan prediksi berhenti di HP maksimum. Saat HP penuh, tombol HP FULL harus nonaktif dan stok tetap. Pastikan item di bawah baris keempat dapat dipilih dengan menggulir tas.
 
 ## Per ruangan
 
@@ -20,7 +20,7 @@ Pilih **Fight** (Monster dan Boss), **Open Chest** (Treasure), **Rest** (Campfir
 - [ ] **Treasure biasa** — Cari kartu Treasure di floor 1 bagian 6 atau floor 2 bagian 7. Buka peti, periksa kenaikan gold dan hadiah tanpa battle. Interaksi kedua tidak boleh menggandakan hadiah.
 - [ ] **Treasure Mimic** — Ulangi Treasure hingga peti memicu battle. Serang, periksa perubahan peti menjadi Mimic saat serangan balasan pertama. Kalahkan Mimic, cek hadiah sekali lalu lanjut.
 - [ ] **Campfire** — Masuk dengan HP berkurang (tersedia di floor 3 bagian 7). Istirahat memulihkan HP tepat ke maksimum. Pastikan lanjut juga berfungsi jika HP sudah penuh.
-- [ ] **Training** — Catat statistik di **Hero Stats**. Pilih Attack, Defense atau Max HP pada dialog. Periksa kenaikan atribut dan pesan EXP, lalu lanjut. Uji pilihan lain pada kunjungan berikutnya.
+- [ ] **Training** — Catat statistik di **Character**. Pilih Attack, Defense atau Max HP pada dialog. Periksa kenaikan atribut dan pesan EXP, lalu lanjut. Uji pilihan lain pada kunjungan berikutnya.
 - [ ] **Shop** — Gunakan **Visit Shop** di floor 2 atau 3 bagian 4. Pilih barang terjangkau, klik **Buy Item** dan cek gold serta inventaris. Coba pembelian dengan dana kurang; saldo tidak boleh negatif. Klik **Leave Shop** lalu lanjut. Ulangi tanpa membeli.
 
 ## Batas perubahan

@@ -118,7 +118,7 @@ public class BattlePanel extends JPanel {
         // Bottom Action Panel
         JPanel bottomPanel = Theme.actions();
         JButton btnAttack = Theme.button("ATTACK", true);
-        JButton btnInventory = Theme.button("INVENTORY", false);
+        JButton btnCharacter = Theme.button("CHARACTER", false);
         JButton btnRun = Theme.button(room instanceof BossRoom ? "FINISH DUNGEON" : "CONTINUE", true);
         btnRun.setEnabled(false);
 
@@ -194,7 +194,7 @@ public class BattlePanel extends JPanel {
             animTimer.start();
         });
 
-        btnInventory.addActionListener(e -> {
+        btnCharacter.addActionListener(e -> {
             InventoryDialog invDialog = new InventoryDialog(mainFrame, player);
             invDialog.setVisible(true);
             updateStatus();
@@ -219,7 +219,7 @@ public class BattlePanel extends JPanel {
         });
 
         bottomPanel.add(btnAttack);
-        bottomPanel.add(btnInventory);
+        bottomPanel.add(btnCharacter);
         bottomPanel.add(btnRun);
 
         add(bottomPanel, BorderLayout.SOUTH);

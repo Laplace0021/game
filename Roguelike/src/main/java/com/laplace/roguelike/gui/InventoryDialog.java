@@ -55,7 +55,7 @@ public class InventoryDialog extends JDialog {
     private final JButton close = Theme.button("CLOSE", false);
 
     public InventoryDialog(Frame parent, Player player) {
-        super(parent, "Hero Inventory", true);
+        super(parent, "Character", true);
         this.player = player;
         JPanel root = new JPanel(new BorderLayout(10, 0));
         root.setBackground(INK);

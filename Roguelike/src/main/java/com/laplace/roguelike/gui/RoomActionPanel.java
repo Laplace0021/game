@@ -96,7 +96,7 @@ public class RoomActionPanel extends JPanel {
         // Bottom Action Panel
         JPanel bottomPanel = Theme.actions();
         JButton btnInteract = Theme.button(action, true);
-        JButton btnInventory = Theme.button("INVENTORY", false);
+        JButton btnCharacter = Theme.button("CHARACTER", false);
         JButton btnNext = Theme.button("CONTINUE", true);
         JButton btnMenu = Theme.button("MAIN MENU", false);
         btnNext.setEnabled(false);
@@ -163,7 +163,7 @@ public class RoomActionPanel extends JPanel {
             }
         });
 
-        btnInventory.addActionListener(e -> {
+        btnCharacter.addActionListener(e -> {
             InventoryDialog invDialog = new InventoryDialog(mainFrame, player);
             invDialog.setVisible(true);
             updateStatus();
@@ -196,7 +196,7 @@ public class RoomActionPanel extends JPanel {
         btnMenu.addActionListener(e -> mainFrame.showMenuPanel());
 
         bottomPanel.add(btnInteract);
-        bottomPanel.add(btnInventory);
+        bottomPanel.add(btnCharacter);
         bottomPanel.add(btnNext);
         bottomPanel.add(btnMenu);
 

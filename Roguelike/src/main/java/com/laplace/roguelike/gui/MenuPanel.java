@@ -27,7 +27,7 @@ public class MenuPanel extends JPanel {
         option(menu, "HOW TO PLAY", false).addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Choose a route through each chamber. Defeat the boss on floor 3.\n\n" +
                 "Fight enemies for loot and train to improve your stats.\n" +
-                "Rest at campfires, trade at shops and equip gear in your inventory.\n\n" +
+                "Rest at campfires, trade at shops and equip gear in Character.\n\n" +
                 "Use Tab to move, Space to select and Esc to close dialogs.",
                 "How to Play", JOptionPane.PLAIN_MESSAGE));
         option(menu, "EXIT DUNGEON", false).addActionListener(e -> System.exit(0));

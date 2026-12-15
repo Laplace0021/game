@@ -21,6 +21,8 @@ public class RoomSelectionPanel extends JPanel {
 
     public RoomSelectionPanel(MainFrame mainFrame, Player player, int floor, int section, int clearance) {
         this.player = player;
+        // Start on the panel so the first route only lights up on hover or Tab.
+        setFocusable(true);
 
         setLayout(new BorderLayout(0, 0));
         setOpaque(true);
@@ -55,23 +57,17 @@ public class RoomSelectionPanel extends JPanel {
         add(center, BorderLayout.CENTER);
 
         JPanel bottomPanel = Theme.actions();
-        JButton btnInventory = Theme.button("INVENTORY", false);
-        JButton btnStats = Theme.button("HERO STATS", false);
+        JButton btnCharacter = Theme.button("CHARACTER", false);
         JButton btnMenu = Theme.button("MAIN MENU", false);
         btnMenu.setForeground(new Color(226, 169, 154));
-        btnInventory.addActionListener(e -> {
+        btnCharacter.addActionListener(e -> {
             InventoryDialog dialog = new InventoryDialog(mainFrame, player);
             dialog.setVisible(true);
+            requestFocus();
             updateStatus();
         });
-        btnStats.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                String.format("Hero Stats:\nName: %s\nLevel: %d\nHP: %d/%d\nAttack: %d\nDefense: %d\nGold: %d",
-                        player.getName(), player.getLevel(), player.getHp(), player.getMaxHp(),
-                        player.getAtk(), player.getDef(), player.getGold()),
-                "Hero Stats", JOptionPane.INFORMATION_MESSAGE));
         btnMenu.addActionListener(e -> mainFrame.showMenuPanel());
-        bottomPanel.add(btnInventory);
-        bottomPanel.add(btnStats);
+        bottomPanel.add(btnCharacter);
         bottomPanel.add(btnMenu);
         add(bottomPanel, BorderLayout.SOUTH);
     }
