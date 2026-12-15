@@ -26,6 +26,10 @@ public class Book extends BaseItem{
         return false;
     }
 
+    public int getHp() { return hp; }
+    public int getAtk() { return atk; }
+    public int getDef() { return def; }
+
     public void apply(Player player){
         player.addMaxHp(hp);
         player.addAtk(atk);

@@ -10,7 +10,7 @@ import java.awt.*;
 
 public class ShopDialog extends JDialog {
     private final Player player;
-    private final DialogStyles.Items items = new DialogStyles.Items("FOR SALE");
+    private final DialogStyles.Items items;
     private final JButton buy = Theme.button("BUY ITEM", true);
     private final BaseItem[] stock = {
         ItemFactory.ironSword(), ItemFactory.steelArmor(), ItemFactory.mediumPotion()
@@ -20,8 +20,9 @@ public class ShopDialog extends JDialog {
     public ShopDialog(Frame parent, Player player) {
         super(parent, "Dungeon Merchant", true);
         this.player = player;
+        items = new DialogStyles.Items("FOR SALE", player);
         for (BaseItem item : stock) {
-            items.rows.addElement(item.getName() + "  ·  " + getPrice(item) + " G");
+            items.rows.addElement(new DialogStyles.ItemRow(item, getPrice(item) + " G"));
         }
         items.list.addListSelectionListener(e -> inspect());
         items.list.setSelectedIndex(0);
@@ -66,7 +67,7 @@ public class ShopDialog extends JDialog {
         player.getInventory().addItem(item, 1, player);
         if (!item.isStackable()) {
             soldOut[index] = true;
-            items.rows.set(index, item.getName() + "  ·  SOLD");
+            items.rows.set(index, new DialogStyles.ItemRow(item, "SOLD"));
         }
         inspect();
         items.status.setText("Bought " + item.getName() + " for " + price + " gold.  " + items.status.getText());

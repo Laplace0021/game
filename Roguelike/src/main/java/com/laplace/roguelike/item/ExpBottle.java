@@ -12,6 +12,8 @@ public class ExpBottle extends BaseItem implements Usable{
         this.expAmount=expAmount;
     }
 
+    public int getExpAmount() { return expAmount; }
+
     @Override
     public void use(Player player) {
         player.addExp(expAmount);

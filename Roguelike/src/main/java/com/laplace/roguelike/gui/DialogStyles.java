@@ -1,6 +1,7 @@
 package com.laplace.roguelike.gui;
 
 import com.laplace.roguelike.item.BaseItem;
+import com.laplace.roguelike.entity.Player;
 
 import javax.swing.*;
 import java.awt.*;
@@ -64,19 +65,30 @@ final class DialogStyles {
         dialog.setLocationRelativeTo(dialog.getOwner());
     }
 
+    record ItemRow(BaseItem item, String tag) {
+        @Override public String toString() {
+            return item.getName() + "  " + tag;
+        }
+    }
+
     static final class Items extends JPanel {
-        final DefaultListModel<String> rows = new DefaultListModel<>();
-        final JList<String> list = new JList<>(rows);
+        final DefaultListModel<ItemRow> rows = new DefaultListModel<>();
+        final JList<ItemRow> list = new JList<>(rows);
         final JLabel count = label("", 14, GOLD);
         final JLabel status = label(" ", 14, MUTED);
+        private final Player player;
         private final JLabel name = label("", 17, TEXT);
-        private final JLabel attributes = label("", 14, GOLD);
+        private final JLabel attributes = label("", 13, GOLD);
+        private final JLabel art = label("", 15, GOLD);
+        private final JLabel stats = label("", 16, TEXT);
+        private final JLabel comparison = label("", 15, GOLD);
         private final JTextArea description = new JTextArea();
 
-        Items(String listName) {
-            super(new BorderLayout(0, 12));
+        Items(String listName, Player player) {
+            super(new BorderLayout(0, 10));
+            this.player = player;
             setOpaque(false);
-            setPreferredSize(new Dimension(604, 278));
+            setPreferredSize(new Dimension(756, 330));
             JPanel top = new JPanel(new BorderLayout());
             top.setOpaque(false);
             JLabel caption = label(listName, 14, MUTED);
@@ -89,13 +101,17 @@ final class DialogStyles {
             list.setBackground(PANEL);
             list.setForeground(TEXT);
             list.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
-            list.setFixedCellHeight(44);
+            list.setFixedCellHeight(54);
             list.setCellRenderer(new DefaultListCellRenderer() {
                 @Override public Component getListCellRendererComponent(JList<?> list, Object value,
                         int index, boolean selected, boolean focused) {
                     super.getListCellRendererComponent(list, value, index, selected, focused);
-                    setBackground(selected ? SELECTED : PANEL);
-                    setForeground(selected ? GOLD : TEXT);
+                    setBackground(selected ? new Color(0x2a3a55) : PANEL);
+                    ItemRow row = (ItemRow) value;
+                    setIcon(ItemVisuals.icon(row.item(), 36));
+                    setIconTextGap(12);
+                    setForeground(ItemVisuals.color(row.item().getRarity()));
+                    getAccessibleContext().setAccessibleName(row + " " + row.item().getRarity());
                     setBorder(createCompoundBorder(createMatteBorder(0, 4, 0, 0, selected ? GOLD : PANEL),
                             createEmptyBorder(0, 12, 0, 12)));
                     return this;
@@ -113,14 +129,21 @@ final class DialogStyles {
                 }
             });
 
-            JPanel details = new JPanel(new BorderLayout(0, 14));
+            JPanel details = new JPanel(new BorderLayout(0, 10));
             details.setBackground(PANEL);
-            details.setBorder(createCompoundBorder(createLineBorder(LINE), createEmptyBorder(18, 18, 18, 18)));
-            JPanel title = new JPanel(new GridLayout(2, 1, 0, 6));
-            title.setOpaque(false);
-            title.add(name);
-            title.add(attributes);
+            details.setBorder(createCompoundBorder(createLineBorder(LINE), createEmptyBorder(14, 16, 12, 16)));
+            Box title = Box.createVerticalBox();
+            for (JLabel part : new JLabel[]{art, attributes, name, stats}) {
+                part.setAlignmentX(CENTER_ALIGNMENT);
+                title.add(part);
+                title.add(Box.createVerticalStrut(5));
+            }
             details.add(title, BorderLayout.NORTH);
+            comparison.setHorizontalAlignment(SwingConstants.CENTER);
+            comparison.setOpaque(true);
+            comparison.setBackground(Theme.INK);
+            comparison.setBorder(createEmptyBorder(8, 2, 8, 2));
+            details.add(comparison, BorderLayout.SOUTH);
             description.setEditable(false);
             description.setLineWrap(true);
             description.setWrapStyleWord(true);
@@ -154,6 +177,13 @@ final class DialogStyles {
         }
 
         void showItem(BaseItem item, String value) {
+            Color color = item == null ? MUTED : ItemVisuals.color(item.getRarity());
+            art.setIcon(item == null ? null : ItemVisuals.icon(item, 72));
+            name.setForeground(color);
+            attributes.setForeground(color);
+            stats.setText(item == null ? "" : ItemVisuals.stats(item));
+            comparison.setText(item == null ? "" : ItemVisuals.preview(player, item));
+            comparison.setVisible(!comparison.getText().isEmpty());
             name.setText(item == null ? "No item selected" : item.getName());
             attributes.setText(item == null ? "" : item.getRarity() + "  /  " + value);
             description.setText(item == null ? "Select an item to see its details." : item.getDescription());
