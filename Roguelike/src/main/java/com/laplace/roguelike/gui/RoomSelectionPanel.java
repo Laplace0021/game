@@ -11,63 +11,38 @@ import com.laplace.roguelike.room.TrainingRoom;
 import com.laplace.roguelike.room.TreasureRoom;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import java.awt.event.KeyEvent;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
-import java.util.Locale;
 
 public class RoomSelectionPanel extends JPanel {
     private static final Color GOLD = new Color(244, 211, 125);
-    private final MainFrame mainFrame;
     private final Player player;
-    private final int floor;
-    private final int section;
-    private final int clearance;
-    private JLabel statusLabel;
+    private final JLabel statusLabel;
 
     public RoomSelectionPanel(MainFrame mainFrame, Player player, int floor, int section, int clearance) {
-        this.mainFrame = mainFrame;
         this.player = player;
-        this.floor = floor;
-        this.section = section;
-        this.clearance = clearance;
 
         setLayout(new BorderLayout(0, 0));
         setOpaque(true);
 
         statusLabel = new JLabel();
         updateStatus();
-        add(Theme.header("CHOOSE YOUR PATH", statusLabel), BorderLayout.NORTH);
+        add(Theme.header("FLOOR " + floor + "   /   CHAMBER " + section, statusLabel), BorderLayout.NORTH);
 
-        JPanel centerPanel = new JPanel(new BorderLayout(0, 14));
-        centerPanel.setOpaque(false);
-        centerPanel.setBorder(new EmptyBorder(20, 24, 12, 24));
-
-        JLabel prompt = new JLabel("FLOOR " + floor + "   /   CHAMBER " + section + "     —     SELECT A DESTINATION",
-                JLabel.CENTER);
-        prompt.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
-        prompt.setForeground(new Color(219, 205, 170));
-        centerPanel.add(prompt, BorderLayout.NORTH);
-
-        JPanel cardsContainer = new JPanel(new GridBagLayout());
-        cardsContainer.setOpaque(false);
         Room[] choices = RoomGenerator.generateChoices(floor, section);
-        GridBagConstraints cardConstraints = new GridBagConstraints();
-        cardConstraints.gridy = 0;
-        cardConstraints.insets = new Insets(6, 11, 10, 11);
+        JPanel routes = new JPanel(new GridLayout(1, choices.length));
+        routes.setOpaque(false);
         for (int i = 0; i < choices.length; i++) {
-            cardConstraints.gridx = i;
-            cardsContainer.add(createRoomCard(choices[i], i + 1), cardConstraints);
+            Room room = choices[i];
+            int number = i + 1;
+            RouteCard card = new RouteCard(room, number, i - choices.length / 2);
+            card.addActionListener(e -> mainFrame.showRoomAction(player, room, floor, section, clearance));
+            registerKeyboardAction(e -> card.doClick(), KeyStroke.getKeyStroke(KeyEvent.VK_0 + number, 0),
+                    WHEN_IN_FOCUSED_WINDOW);
+            routes.add(card);
         }
-        centerPanel.add(cardsContainer, BorderLayout.CENTER);
-
-        JLabel guide = new JLabel("Choose a card or press its number to enter.", JLabel.CENTER);
-        guide.setFont(Theme.bold(14));
-        guide.setForeground(Theme.TEXT);
-        centerPanel.add(guide, BorderLayout.SOUTH);
-        add(centerPanel, BorderLayout.CENTER);
+        add(routes, BorderLayout.CENTER);
 
         JPanel bottomPanel = Theme.actions();
         JButton btnInventory = Theme.button("INVENTORY", false);
@@ -91,86 +66,14 @@ public class RoomSelectionPanel extends JPanel {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    private JPanel createRoomCard(Room room, int cardIndex) {
-        RoomStyle style = styleFor(room);
-        CardSurface card = new CardSurface(style.accent());
-        card.setLayout(new BorderLayout(0, 4));
-        card.setPreferredSize(new Dimension(248, 324));
-        card.setBorder(new EmptyBorder(20, 13, 24, 13));
-        card.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        JLabel cardHeader = new JLabel("ROUTE 0" + cardIndex, JLabel.CENTER);
-        cardHeader.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
-        cardHeader.setForeground(new Color(192, 179, 150));
-        card.add(cardHeader, BorderLayout.NORTH);
-
-        RoomIcon icon = new RoomIcon(AssetManager.getImage(style.sprite()), style.accent(), style.symbol());
-        card.add(icon, BorderLayout.CENTER);
-
-        JPanel descriptionPanel = new JPanel();
-        descriptionPanel.setOpaque(false);
-        descriptionPanel.setLayout(new BoxLayout(descriptionPanel, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel(room.getRoomName().toUpperCase(Locale.ROOT), JLabel.CENTER);
-        title.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
-        title.setForeground(style.accent());
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel description = new JLabel(style.description(), JLabel.CENTER);
-        description.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        description.setForeground(new Color(198, 190, 171));
-        description.setAlignmentX(Component.CENTER_ALIGNMENT);
-        descriptionPanel.add(title);
-        descriptionPanel.add(Box.createVerticalStrut(5));
-        descriptionPanel.add(description);
-
-        JButton selectButton = Theme.button("ENTER CHAMBER", false);
-        selectButton.setFont(Theme.bold(13));
-        selectButton.getAccessibleContext().setAccessibleName("Enter " + room.getRoomName() + ", route " + cardIndex);
-        registerKeyboardAction(e -> selectButton.doClick(), KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_0 + cardIndex, 0),
-                WHEN_IN_FOCUSED_WINDOW);
-        selectButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        selectButton.addActionListener(e -> mainFrame.showRoomAction(player, room, floor, section, clearance));
-        descriptionPanel.add(Box.createVerticalStrut(12));
-        descriptionPanel.add(selectButton);
-        card.add(descriptionPanel, BorderLayout.SOUTH);
-
-        MouseAdapter hover = new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                if (!(event.getSource() instanceof JButton) && SwingUtilities.isLeftMouseButton(event)) {
-                    selectButton.doClick();
-                }
-            }
-
-            @Override
-            public void mouseEntered(MouseEvent event) {
-                card.setHovered(true);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent event) {
-                Point pointer = card.getMousePosition();
-                if (pointer == null) card.setHovered(false);
-            }
-        };
-        addHoverListener(card, hover);
-        return card;
-    }
-
-    private void addHoverListener(Component component, MouseAdapter listener) {
-        component.addMouseListener(listener);
-        if (component instanceof Container container) {
-            for (Component child : container.getComponents()) addHoverListener(child, listener);
-        }
-    }
-
     static RoomStyle styleFor(Room room) {
-        if (room instanceof BossRoom) return new RoomStyle("boss", new Color(236, 117, 95), "!", "A deadly guardian awaits");
-        if (room instanceof EnemyRoom) return new RoomStyle("goblin", new Color(213, 116, 102), "!", "Hostile creature detected");
-        if (room instanceof TreasureRoom) return new RoomStyle("chest", new Color(242, 197, 98), "$", "A cache of loot lies within");
-        if (room instanceof ShopRoom) return new RoomStyle("shop", new Color(118, 199, 183), "+", "Trade supplies with a merchant");
-        if (room instanceof CampfireRoom) return new RoomStyle("campfire", new Color(244, 157, 92), "*", "Rest and recover your strength");
-        if (room instanceof TrainingRoom) return new RoomStyle("training", new Color(143, 177, 226), "+", "Sharpen your combat skills");
-        return new RoomStyle("monster", new Color(196, 186, 159), "?", "Discover what waits inside");
+        if (room instanceof BossRoom) return new RoomStyle("boss", new Color(236, 117, 95), "BOSS", "A deadly guardian awaits");
+        if (room instanceof EnemyRoom) return new RoomStyle("goblin", new Color(213, 116, 102), "FIGHT", "Hostile creature detected");
+        if (room instanceof TreasureRoom) return new RoomStyle("chest", new Color(242, 197, 98), "LOOT", "A cache of loot lies within");
+        if (room instanceof ShopRoom) return new RoomStyle("shop", new Color(118, 199, 183), "TRADE", "Trade supplies with a merchant");
+        if (room instanceof CampfireRoom) return new RoomStyle("campfire", new Color(244, 157, 92), "REST", "Rest and recover your strength");
+        if (room instanceof TrainingRoom) return new RoomStyle("training", new Color(143, 177, 226), "TRAIN", "Sharpen your combat skills");
+        return new RoomStyle("monster", new Color(196, 186, 159), "EXPLORE", "Discover what waits inside");
     }
 
     private void updateStatus() {
@@ -182,97 +85,105 @@ public class RoomSelectionPanel extends JPanel {
                 player.getName(), player.getHp(), player.getMaxHp(), player.getGold(), player.getLevel());
     }
 
-    @Override
-    protected void paintComponent(Graphics graphics) {
+    @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        Graphics2D g = (Graphics2D) graphics.create();
-        DungeonBackground.paint(g, getWidth(), getHeight());
-        g.setComposite(AlphaComposite.SrcOver.derive(0.67f));
-        g.setColor(new Color(8, 9, 15));
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setComposite(AlphaComposite.SrcOver);
-        g.setColor(new Color(5, 5, 10, 105));
-        g.fillRect(0, 60, getWidth(), Math.max(0, getHeight() - 130));
-        g.dispose();
+        graphics.drawImage(AssetManager.getImage("citadel"), 0, 0, getWidth(), getHeight(), null);
+        graphics.setColor(new Color(10, 10, 27, 178));
+        graphics.fillRect(0, 0, getWidth(), getHeight());
     }
 
-    record RoomStyle(String sprite, Color accent, String symbol, String description) {}
+    record RoomStyle(String sprite, Color accent, String category, String description) {}
 
-    private static final class CardSurface extends JPanel {
-        private final Color accent;
-        private boolean hovered;
+    private static final class RouteCard extends JButton {
+        private final RoomStyle style;
+        private final BufferedImage icon;
+        private final String title;
+        private final int number;
+        private final int tilt;
 
-        private CardSurface(Color accent) {
-            this.accent = accent;
+        RouteCard(Room room, int number, int tilt) {
+            this.number = number;
+            this.tilt = tilt;
+            this.title = room.getRoomName();
+            this.style = styleFor(room);
+            icon = AssetManager.getImage(room instanceof EnemyRoom && !(room instanceof BossRoom)
+                    ? "item-sword" : style.sprite());
             setOpaque(false);
+            setBorderPainted(false);
+            setContentAreaFilled(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            getAccessibleContext().setAccessibleName("Enter " + title + ", route " + number);
+            getAccessibleContext().setAccessibleDescription(style.description());
         }
 
-        private void setHovered(boolean value) {
-            if (hovered != value) {
-                hovered = value;
-                repaint();
-            }
+        private double cardScale() {
+            return Math.min(getWidth() / 376.0, getHeight() / 684.0);
         }
 
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
+        @Override public boolean contains(int x, int y) {
+            return Math.abs(x - getWidth() / 2) <= 180 * cardScale()
+                    && Math.abs(y - getHeight() / 2) <= 338 * cardScale();
+        }
+
+        @Override protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            boolean active = hasFocus() || getModel().isRollover();
+            double scale = cardScale();
+            g.translate(getWidth() / 2.0, getHeight() / 2.0);
+            g.scale(scale, scale);
+            g.translate(0, tilt == 0 ? -12 : 12);
+            if (active) g.translate(0, -6);
+            g.rotate(Math.toRadians(tilt * 2.6));
+            g.translate(-180, -320);
+
+            Color accent = style.accent();
+            Color halo = new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 0);
+            g.setPaint(new GradientPaint(0, 20, new Color(0x201f26), 0, 518, new Color(0x0e0e16)));
+            g.fillRoundRect(21, 22, 318, 506, 36, 36);
+            g.setPaint(new RadialGradientPaint(180, 178, 155, new float[]{0, 1},
+                    new Color[]{new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), active ? 135 : 85), halo}));
+            g.fillRoundRect(23, 24, 314, 310, 34, 34);
+            g.setColor(new Color(0x100f18));
+            g.fillOval(136, 134, 88, 88);
+            g.setColor(active ? GOLD : new Color(0x211d26));
+            g.fillRect(104, 585, 152, 42);
+            g.drawImage(AssetManager.getImage("route-frame"), 0, 0, null);
+            if (hasFocus()) {
+                g.setColor(GOLD);
+                g.setStroke(new BasicStroke(3));
+                g.drawRoundRect(34, 34, 292, 480, 32, 32);
+            }
+            double fit = 64.0 / Math.max(icon.getWidth(), icon.getHeight());
+            int w = (int)(icon.getWidth() * fit), h = (int)(icon.getHeight() * fit);
             PixelArt.applyHints(g);
-            int lift = hovered ? 2 : 0;
-            g.setColor(new Color(0, 0, 0, hovered ? 130 : 100));
-            g.fillRoundRect(4, 8, getWidth() - 8, getHeight() - 12, 12, 12);
-            g.setColor(hovered ? new Color(38, 46, 67) : Theme.PANEL);
-            g.fillRoundRect(3, 2 - lift, getWidth() - 6, getHeight() - 7, 12, 12);
-            g.setColor(new Color(110, 101, 88));
-            g.setStroke(new BasicStroke(2));
-            g.drawRoundRect(4, 3 - lift, getWidth() - 9, getHeight() - 9, 12, 12);
-            g.setColor(hovered ? accent : new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 165));
-            g.setStroke(new BasicStroke(hovered ? 3 : 1));
-            g.drawRoundRect(7, 6 - lift, getWidth() - 15, getHeight() - 15, 8, 8);
-            g.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), hovered ? 62 : 28));
-            g.fillRect(12, 9 - lift, getWidth() - 24, 2);
+            g.drawImage(icon, 180 - w / 2, 178 - h / 2, w, h, null);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            centered(g, "I".repeat(number), Theme.bold(16), Theme.TEXT, 47);
+            centered(g, style.category(), Theme.bold(18), accent, 265);
+            centered(g, title, new Font(Font.SERIF, Font.BOLD, 23), Theme.TEXT, 315);
+            Font italic = new Font(Font.SERIF, Font.ITALIC, 20);
+            String line = "";
+            int y = 398;
+            for (String word : style.description().split(" ")) {
+                if (g.getFontMetrics(italic).stringWidth(line + word) > 262) {
+                    centered(g, line.trim(), italic, Theme.TEXT, y);
+                    line = "";
+                    y += 27;
+                }
+                line += word + " ";
+            }
+            centered(g, line.trim(), italic, Theme.TEXT, y);
+            centered(g, "ENTER  [" + number + "]", Theme.bold(18), active ? Theme.INK : Theme.TEXT, 613);
             g.dispose();
         }
-    }
 
-    private static final class RoomIcon extends JComponent {
-        private final BufferedImage sprite;
-        private final Color accent;
-        private final String symbol;
-
-        private RoomIcon(BufferedImage sprite, Color accent, String symbol) {
-            this.sprite = sprite;
-            this.accent = accent;
-            this.symbol = symbol;
-            setPreferredSize(new Dimension(190, 138));
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            Graphics2D g = (Graphics2D) graphics.create();
-            PixelArt.applyHints(g);
-            int size = 106;
-            int cx = getWidth() / 2;
-            int cy = getHeight() / 2 - 2;
-            g.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 32));
-            g.fillOval(cx - 53, cy - 53, 106, 106);
-            g.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 155));
-            g.setStroke(new BasicStroke(2));
-            g.drawOval(cx - 53, cy - 53, 106, 106);
-            if (sprite != null) {
-                double scale = Math.min(size / (double) sprite.getWidth(), size / (double) sprite.getHeight());
-                int width = (int) Math.round(sprite.getWidth() * scale);
-                int height = (int) Math.round(sprite.getHeight() * scale);
-                g.drawImage(sprite, cx - width / 2, cy - height / 2, width, height, null);
-            } else {
-                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 32));
-                g.setColor(accent);
-                FontMetrics metrics = g.getFontMetrics();
-                g.drawString(symbol, cx - metrics.stringWidth(symbol) / 2, cy + metrics.getAscent() / 2);
-            }
-            g.dispose();
+        private void centered(Graphics2D g, String text, Font font, Color color, int y) {
+            g.setFont(font);
+            g.setColor(color);
+            g.drawString(text, 180 - g.getFontMetrics().stringWidth(text) / 2, y);
         }
     }
 }
