@@ -5,7 +5,7 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 ## Alur utama
 
 - [ ] Buka **Begin Adventure**. Nama kosong ditolak; isi nama valid dan konfirmasi. Pastikan nama benar pada floor 1 bagian 1.
-- [ ] Pilih **Enter Chamber**. Pastikan lanjut terkunci sebelum ruangan selesai. Buka dan tutup **Inventory** tanpa berpindah ruangan.
+- [ ] Klik kartu **Enter**. Di ruangan berikutnya, coba tekan angka pada kartu. Pastikan lanjut terkunci sebelum ruangan selesai. Buka dan tutup **Inventory** tanpa berpindah ruangan.
 - [ ] Selesaikan satu perjalanan tanpa restart: floor 1 bagian 1–6 → floor 2 bagian 1–7 → floor 3 bagian 1–8. Pastikan hero, barang dan gold terbawa. Prioritaskan Training dan pulihkan HP sebelum Boss.
 - [ ] Pada perjalanan terpisah, terus bertarung tanpa menyembuhkan hero sampai HP habis. Tutup **Game Over** dan mulai lagi. Pastikan hero baru mulai dari awal tanpa hadiah lama.
 
