@@ -13,13 +13,13 @@ Catat revisi, OS, versi JDK/Maven, nama hero, rute dan hasil tiap percobaan. Mul
 
 ## Per ruangan
 
-Pilih **Fight** (Monster dan Boss), **Open Chest** (Treasure) atau **Rest** (Campfire), lalu **Continue** setelah selesai. Buka dan tutup **Log** di ruangan dan battle; catatan tidak tampil permanen. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
+Pilih **Fight** (Monster dan Boss) atau **Open Chest** (Treasure), lalu **Continue** setelah selesai. Buka dan tutup **Log** di ruangan dan battle; catatan tidak tampil permanen. Ulangi perjalanan untuk cabang acak yang belum muncul; jangan tandai lulus jika belum diuji.
 
 - [ ] **Monster** — Tekan **Attack**, tunggu serangan balik, ulangi sampai musuh kalah. Pastikan HP berubah, hadiah diberikan sekali, serangan terkunci dan lanjut membuka pilihan berikutnya.
 - [ ] **Boss** — Di floor 3 bagian 8 hanya ada Boss. Kalahkan Minotaur, pilih **Finish Dungeon**, periksa dialog **Victory** lalu tutup. Menu harus muncul, bukan floor 4.
 - [ ] **Treasure biasa** — Cari kartu Treasure di floor 1 bagian 6 atau floor 2 bagian 7. Buka peti, periksa kenaikan gold dan hadiah tanpa battle. Interaksi kedua tidak boleh menggandakan hadiah.
 - [ ] **Treasure Mimic** — Ulangi Treasure hingga peti memicu battle. Serang, periksa perubahan peti menjadi Mimic saat serangan balasan pertama. Kalahkan Mimic, cek hadiah sekali lalu lanjut.
-- [ ] **Campfire** — Masuk dengan HP berkurang (tersedia di floor 3 bagian 7). Istirahat memulihkan HP tepat ke maksimum. Pastikan lanjut juga berfungsi jika HP sudah penuh.
+- [ ] **Campfire** — Masuk dengan HP berkurang (tersedia di floor 3 bagian 7). HP otomatis penuh dan pesan menunjukkan jumlah yang pulih. Klik di mana saja untuk maju satu ruangan. Ulangi saat HP penuh; pastikan pesan sesuai dan Enter juga bisa digunakan.
 - [ ] **Training** — Catat statistik di **Character**. Pilihan Attack, Defense atau Max HP langsung muncul. Pilih satu, cek bonus dan EXP, lalu klik area kosong atau tekan Enter untuk maju tepat sekali. Uji pilihan lain pada kunjungan berikutnya.
 - [ ] **Shop** — Masuk ke Shop di floor 2 atau 3 bagian 4. Daftar barang harus langsung terlihat. Pilih barang terjangkau, klik **Buy Item** dan cek gold serta inventaris. Coba pembelian dengan dana kurang; saldo tidak boleh negatif. Klik **Exit** dan pastikan langsung berpindah ke pilihan ruangan berikutnya. Ulangi tanpa membeli.
 

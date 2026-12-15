@@ -22,7 +22,7 @@ import java.awt.image.BufferedImage;
 public class RoomActionPanel extends JPanel {
     private MainFrame mainFrame;
     private Player player;
-    private String trainingResult;
+    private String resultMessage;
     private int floor;
     private int section;
     private int clearance;
@@ -53,7 +53,7 @@ public class RoomActionPanel extends JPanel {
             case TreasureRoom treasure -> "scene-object-chest";
             default -> style.sprite();
         });
-        String action = room instanceof CampfireRoom ? "REST" : room instanceof TreasureRoom ? "OPEN CHEST" : "FIGHT";
+        String action = room instanceof TreasureRoom ? "OPEN CHEST" : "FIGHT";
         statusLabel = new JLabel();
         updateStatus();
         add(Theme.header(room.getRoomName().toUpperCase(java.util.Locale.ROOT), statusLabel), BorderLayout.NORTH);
@@ -81,9 +81,10 @@ public class RoomActionPanel extends JPanel {
                 g2.fillOval((w - sw) / 2, base - 9, sw, 18);
                 g2.drawImage(sprite, (w - sw) / 2, base - sh, sw, sh, null);
                 String caption = room instanceof TreasureRoom ? "Mystical Treasure Chest" : style.description();
-                if (trainingResult != null) {
-                    Theme.badge(g2, trainingResult, w / 2, base + 6, Theme.GOLD);
-                    Theme.badge(g2, "Click the background or press Enter to continue", w / 2, base + 46, Theme.TEXT);
+                if (resultMessage != null) {
+                    Theme.badge(g2, resultMessage, w / 2, base + 6, Theme.GOLD);
+                    String hint = room instanceof CampfireRoom ? "Click anywhere" : "Click the background";
+                    Theme.badge(g2, hint + " or press Enter to continue", w / 2, base + 46, Theme.TEXT);
                 } else {
                     Theme.badge(g2, caption, w / 2, (base + h - 34) / 2, style.accent());
                 }
@@ -93,6 +94,18 @@ public class RoomActionPanel extends JPanel {
         visualRoom.setBorder(BorderFactory.createLineBorder(Theme.EDGE, 1));
         centerPanel.add(visualRoom, BorderLayout.CENTER);
 
+        add(centerPanel, BorderLayout.CENTER);
+        if (room instanceof CampfireRoom) {
+            int recovered = player.getMaxHp() - player.getHp();
+            player.heal(recovered);
+            resultMessage = recovered == 0 ? "Rest complete  ·  HP already full"
+                    : "Rest complete  ·  Recovered +" + recovered + " HP";
+            roomCompleted = true;
+            updateStatus();
+            enableAdvance(this);
+            return;
+        }
+
         // Action Log
         logArea = new JTextArea("CHAMBER LOG\nYou entered " + room.getRoomName() + ".\n");
         JPanel training = room instanceof TrainingRoom ? new JPanel(new BorderLayout(0, 12)) : null;
@@ -100,7 +113,6 @@ public class RoomActionPanel extends JPanel {
             centerPanel.add(training, BorderLayout.SOUTH);
             installTraining(visualRoom, training);
         }
-        add(centerPanel, BorderLayout.CENTER);
 
         // Bottom Action Panel
         JPanel bottomPanel = Theme.actions();
@@ -126,10 +138,6 @@ public class RoomActionPanel extends JPanel {
                     logArea.append("You opened the chest safely and claimed its reward.\n");
                     completeRoom(btnInteract, btnNext);
                 }
-            } else if (room instanceof CampfireRoom) {
-                player.heal(player.getMaxHp());
-                logArea.append("You rested by the campfire and recovered all HP.\n");
-                completeRoom(btnInteract, btnNext);
             } else {
                 try {
                     room.enter(player, clearance, floor);
@@ -215,25 +223,29 @@ public class RoomActionPanel extends JPanel {
                 }
                 int exp = RandomUtils.randomInt(100, 200);
                 player.addExp(exp);
-                trainingResult = "+" + gain + " " + units[index] + "   ·   +" + exp + " EXP";
-                logArea.append(trainingResult + "\n");
+                resultMessage = "+" + gain + " " + units[index] + "   ·   +" + exp + " EXP";
+                logArea.append(resultMessage + "\n");
                 roomCompleted = true;
                 updateStatus();
                 options.setVisible(false);
                 scene.repaint();
-                scene.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                scene.setFocusable(true);
-                scene.requestFocusInWindow();
-                scene.registerKeyboardAction(event -> advance(), KeyStroke.getKeyStroke("ENTER"), WHEN_IN_FOCUSED_WINDOW);
-                scene.addMouseListener(new MouseAdapter() {
-                    @Override public void mouseClicked(MouseEvent event) {
-                        if (SwingUtilities.isLeftMouseButton(event)) advance();
-                    }
-                });
+                enableAdvance(scene);
             });
             choices.add(train);
         }
         options.add(choices, BorderLayout.CENTER);
+    }
+
+    private void enableAdvance(JPanel scene) {
+        scene.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        scene.setFocusable(true);
+        scene.requestFocusInWindow();
+        scene.registerKeyboardAction(event -> advance(), KeyStroke.getKeyStroke("ENTER"), WHEN_IN_FOCUSED_WINDOW);
+        scene.addMouseListener(new MouseAdapter() {
+            @Override public void mouseClicked(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event)) advance();
+            }
+        });
     }
 
     private void updateStatus() {
